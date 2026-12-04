@@ -1,0 +1,212 @@
+diff --git a/migrations/0003_add_waitlist.sql b/migrations/0003_add_waitlist.sql
+new file mode 100644
+index 0000000..4ccd13d
+--- /dev/null
++++ b/migrations/0003_add_waitlist.sql
+@@ -0,0 +1,9 @@
++CREATE TABLE waitlist_entries (
++  id TEXT PRIMARY KEY,
++  session_id TEXT NOT NULL REFERENCES sessions(id),
++  child_id TEXT NOT NULL REFERENCES children(id),
++  created_at TEXT NOT NULL,
++  UNIQUE (session_id, child_id)
++);
++
++CREATE INDEX idx_waitlist_entries_session_id ON waitlist_entries(session_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..fab401a 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   wle  waitlist entries
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..370d8fb
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,7 @@
++import type { ServerResponse } from 'node:http';
++
++// RFC 9457 error body. Use this for every new error response; sendError in http.ts is deprecated.
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  res.writeHead(status, { 'content-type': 'application/problem+json; charset=utf-8' });
++  res.end(JSON.stringify({ type: 'about:blank', title, status, detail: detail ?? title }));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..2b22f2c 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -4,6 +4,7 @@ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
+ import { register as registerSessions } from './sessions.ts';
++import { register as registerWaitlistEntries } from './waitlist-entries.ts';
+ 
+ // Every route module is registered here.
+ export function registerRoutes(router: Router): void {
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerWaitlistEntries(router);
+ }
+diff --git a/src/routes/waitlist-entries.ts b/src/routes/waitlist-entries.ts
+new file mode 100644
+index 0000000..cd19c00
+--- /dev/null
++++ b/src/routes/waitlist-entries.ts
+@@ -0,0 +1,72 @@
++import { newId } from '../lib/ids.ts';
++import { sendJson } from '../lib/http.ts';
++import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { readBody } from '../lib/validate.ts';
++
++type WaitlistRow = {
++  id: string;
++  session_id: string;
++  child_id: string;
++  created_at: string;
++};
++
++function toEntry(row: WaitlistRow, position: number) {
++  return { id: row.id, sessionId: row.session_id, childId: row.child_id, position, createdAt: row.created_at };
++}
++
++export function register(router: Router): void {
++  router.post('/sessions/:id/waitlist-entries', async ({ req, res, params, db }) => {
++    const session = db.prepare('SELECT id, age_band, capacity FROM sessions WHERE id = ?').get(params.id) as
++      | { id: string; age_band: string; capacity: number }
++      | undefined;
++    if (!session) return sendProblem(res, 404, 'Session not found');
++
++    const body = await readBody(req, { childId: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++    const { childId } = body.value;
++
++    const child = db.prepare('SELECT id, age_band FROM children WHERE id = ?').get(childId) as { id: string; age_band: string } | undefined;
++    if (!child) return sendProblem(res, 404, 'Child not found');
++    if (child.age_band !== session.age_band) {
++      return sendProblem(res, 409, 'Wrong age band', 'Child is not in the age band for this session');
++    }
++
++    if (db.prepare('SELECT id FROM bookings WHERE session_id = ? AND child_id = ?').get(session.id, childId)) {
++      return sendProblem(res, 409, 'Already booked', 'Child is already booked on this session');
++    }
++    if (db.prepare('SELECT id FROM waitlist_entries WHERE session_id = ? AND child_id = ?').get(session.id, childId)) {
++      return sendProblem(res, 409, 'Already on waitlist', 'Child is already on the waitlist for this session');
++    }
++
++    const { booked } = db
++      .prepare("SELECT COUNT(*) AS booked FROM bookings WHERE session_id = ? AND status IN ('confirmed', 'paid')")
++      .get(session.id) as { booked: number };
++    if (booked < session.capacity) {
++      return sendProblem(res, 409, 'Session not full', 'Session still has spaces, so book it instead of joining the waitlist');
++    }
++
++    const row: WaitlistRow = { id: newId('wle'), session_id: session.id, child_id: childId, created_at: new Date().toISOString() };
++    db.prepare('INSERT INTO waitlist_entries (id, session_id, child_id, created_at) VALUES (?, ?, ?, ?)').run(
++      row.id,
++      row.session_id,
++      row.child_id,
++      row.created_at,
++    );
++    const { count } = db.prepare('SELECT COUNT(*) AS count FROM waitlist_entries WHERE session_id = ?').get(session.id) as { count: number };
++
++    log.info('waitlist_entry.created', { waitlistEntryId: row.id, sessionId: session.id, childId, position: count });
++    sendJson(res, 201, toEntry(row, count));
++  });
++
++  router.get('/sessions/:id/waitlist-entries', ({ res, params, db }) => {
++    const session = db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id);
++    if (!session) return sendProblem(res, 404, 'Session not found');
++
++    const rows = db
++      .prepare('SELECT * FROM waitlist_entries WHERE session_id = ? ORDER BY created_at, rowid')
++      .all(params.id) as WaitlistRow[];
++    sendJson(res, 200, { waitlistEntries: rows.map((row, i) => toEntry(row, i + 1)) });
++  });
++}
+diff --git a/test/waitlist-entries.test.ts b/test/waitlist-entries.test.ts
+new file mode 100644
+index 0000000..a006cfd
+--- /dev/null
++++ b/test/waitlist-entries.test.ts
+@@ -0,0 +1,70 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, createChild, createParent, createSession, startTestServer, type TestServer } from './helpers.ts';
++
++describe('waitlist entries', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  const path = (sessionId: string) => `/sessions/${sessionId}/waitlist-entries`;
++
++  test('joins a full session and lists the waitlist in order', async () => {
++    const { session, parent } = await createBooking(server.baseUrl, { capacity: 1 });
++    const first = await createChild(server.baseUrl, parent.id);
++    const second = await createChild(server.baseUrl, parent.id);
++
++    const a = await api(server.baseUrl, 'POST', path(session.id), { childId: first.id });
++    assert.equal(a.status, 201);
++    assert.match(a.body.id, /^wle_[0-9a-z]{12}$/);
++    assert.equal(a.body.position, 1);
++    const b = await api(server.baseUrl, 'POST', path(session.id), { childId: second.id });
++    assert.equal(b.body.position, 2);
++
++    const list = await api(server.baseUrl, 'GET', path(session.id));
++    assert.equal(list.status, 200);
++    assert.deepEqual(
++      list.body.waitlistEntries.map((e: any) => [e.childId, e.position]),
++      [[first.id, 1], [second.id, 2]],
++    );
++    assert.ok(!JSON.stringify(list.body).includes('example.com'));
++  });
++
++  test('rejects a child who is already booked', async () => {
++    const { session, child } = await createBooking(server.baseUrl, { capacity: 1 });
++    const res = await api(server.baseUrl, 'POST', path(session.id), { childId: child.id });
++    assert.equal(res.status, 409);
++    assert.equal(res.body.title, 'Already booked');
++  });
++
++  test('rejects a child who is already waiting', async () => {
++    const { session, parent } = await createBooking(server.baseUrl, { capacity: 1 });
++    const child = await createChild(server.baseUrl, parent.id);
++    await api(server.baseUrl, 'POST', path(session.id), { childId: child.id });
++    const res = await api(server.baseUrl, 'POST', path(session.id), { childId: child.id });
++    assert.equal(res.status, 409);
++    assert.equal(res.body.title, 'Already on waitlist');
++    assert.equal(res.body.status, 409);
++  });
++
++  test('rejects joining a session that is not full', async () => {
++    const session = await createSession(server.baseUrl);
++    const parent = await createParent(server.baseUrl);
++    const child = await createChild(server.baseUrl, parent.id);
++    const res = await api(server.baseUrl, 'POST', path(session.id), { childId: child.id });
++    assert.equal(res.status, 409);
++    assert.equal(res.body.title, 'Session not full');
++  });
++
++  test('rejects wrong age band, bad body and unknown records', async () => {
++    const { session, parent } = await createBooking(server.baseUrl, { capacity: 1 });
++    const older = await createChild(server.baseUrl, parent.id, '8-10');
++    assert.equal((await api(server.baseUrl, 'POST', path(session.id), { childId: older.id })).status, 409);
++    assert.equal((await api(server.baseUrl, 'POST', path(session.id), { childId: 7 })).status, 400);
++    assert.equal((await api(server.baseUrl, 'POST', path(session.id), { childId: 'chd_missing' })).status, 404);
++    assert.equal((await api(server.baseUrl, 'POST', path('ses_missing'), { childId: older.id })).status, 404);
++    assert.equal((await api(server.baseUrl, 'GET', path('ses_missing'))).status, 404);
++  });
++});

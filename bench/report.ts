@@ -120,56 +120,58 @@ console.log(md.join('\n'));
 
 // Grouped bars: first-pass violations per agent, one bar per condition, direct labels.
 function chart(): string {
-  const W = 720, H = 400, left = 64, right = 24, top = 76, bottom = 64;
-  const cats = groups.filter((g) => g.agent !== 'all').map((g) => g.agent).filter((a, i, xs) => xs.indexOf(a) === i);
-  const max = Math.max(1, ...groups.filter((g) => g.agent !== 'all').map((g) => g.s.firstPass / g.s.runs));
-  const niceMax = Math.ceil(max) || 1;
+  const per = groups.filter((g) => g.agent !== 'all');
+  const cats = per.map((g) => g.agent).filter((a, i, xs) => xs.indexOf(a) === i);
+  const conds = conditions.filter((c) => per.some((g) => g.condition === c));
+  const W = 760, left = 56, right = 24, top = 112, bottom = 56;
+  const H = 440;
+  const max = Math.max(0.5, ...per.map((g) => g.s.firstPass / g.s.runs));
+  const step = max > 4 ? 2 : max > 2 ? 1 : 0.5;
+  const niceMax = Math.ceil(max / step) * step;
   const plotW = W - left - right, plotH = H - top - bottom;
   const band = plotW / Math.max(1, cats.length);
-  const barW = Math.min(72, band / (conditions.length + 1.5));
+  const barW = Math.min(64, (band - 40) / conds.length - 2);
   const color: Record<string, string> = { none: 'var(--series-2)', file: 'var(--series-3)', memory: 'var(--series-1)', 'memory-v2': 'var(--series-4)', 'file-drift': 'var(--series-2)', 'memory-learned': 'var(--series-1)' };
   const y = (v: number) => top + plotH - (v / niceMax) * plotH;
+  const runsPerBar = [...new Set(per.map((g) => g.s.runs))];
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">`);
-  out.push(`<title id="t">Standards violations on first attempt, with and without shared memory</title>`);
-  out.push(`<desc id="d">${groups.filter((g) => g.agent !== 'all').map((g) => `${agentLabel[g.agent] ?? g.agent}, ${label[g.condition]}: ${(g.s.firstPass / g.s.runs).toFixed(2)} violations per task over ${g.s.runs} tasks`).join('. ')}. Backend: ${meta.backend}.</desc>`);
+  out.push(`<title id="t">Rule violations per task on the first attempt, by agent and condition</title>`);
+  out.push(`<desc id="d">${per.map((g) => `${agentLabel[g.agent] ?? g.agent}, ${label[g.condition]}: ${(g.s.firstPass / g.s.runs).toFixed(2)} violations per task over ${g.s.runs} runs`).join('. ')}.</desc>`);
   out.push(`<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500}}</style>`);
   out.push(`<rect width="${W}" height="${H}" fill="var(--surface-1)"/>`);
-  out.push(`<text x="${left}" y="28" font-size="17" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>`);
-  out.push(`<text x="${left}" y="48" font-size="13" fill="var(--text-secondary)">average over ${Math.min(...groups.map((g) => g.s.runs))}–${Math.max(...groups.map((g) => g.s.runs))} runs per bar · counted by checks/ · memory: Meko ${meta.meko?.server?.version ?? ''}</text>`);
-  // legend
-  let lx = W - right;
-  for (const c of [...conditions].reverse()) {
-    const w = label[c].length * 7 + 24;
-    lx -= w;
-    out.push(`<rect x="${lx}" y="${top - 22}" width="12" height="12" rx="3" fill="${color[c]}"/><text x="${lx + 18}" y="${top - 12}" font-size="12" fill="var(--text-secondary)">${label[c]}</text>`);
-    lx -= 12;
+  out.push(`<text x="${left}" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>`);
+  out.push(`<text x="${left}" y="52" font-size="13" fill="var(--text-secondary)">Average of ${runsPerBar.join('–')} runs per bar · counted by checks/ · lower is better</text>`);
+  // legend: left-aligned row under the subtitle
+  let lx = left;
+  for (const c of conds) {
+    out.push(`<rect x="${lx}" y="70" width="12" height="12" rx="3" fill="${color[c]}"/><text x="${lx + 18}" y="80" font-size="12.5" fill="var(--text-secondary)">${label[c]}</text>`);
+    lx += 18 + label[c].length * 6.6 + 18;
   }
-  for (let v = 0; v <= niceMax + 1e-9; v += niceMax / 5) {
+  for (let v = 0; v <= niceMax + 1e-9; v += step) {
     out.push(`<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`);
-    out.push(`<text x="${left - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="var(--text-secondary)">${Number(v.toFixed(1))}</text>`);
+    out.push(`<text x="${left - 8}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="var(--text-secondary)">${v}</text>`);
   }
   cats.forEach((a, i) => {
     const cx = left + band * i + band / 2;
-    const totalW = conditions.length * barW + (conditions.length - 1) * 2;
-    conditions.forEach((c, j) => {
-      const g = groups.find((x) => x.agent === a && x.condition === c);
+    const totalW = conds.length * barW + (conds.length - 1) * 2;
+    conds.forEach((c, j) => {
+      const g = per.find((x) => x.agent === a && x.condition === c);
       if (!g) return;
-      const v = Math.round((g.s.firstPass / g.s.runs) * 100) / 100;
+      const v = g.s.firstPass / g.s.runs;
       const x = cx - totalW / 2 + j * (barW + 2);
       const h = Math.max(0, top + plotH - y(v));
       const r = Math.min(4, h / 2);
-      // rounded top only, anchored to the baseline
-      const path = h > 0
+      const path = h > 0.5
         ? `M${x},${top + plotH} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + barW - r} Q${x + barW},${y(v)} ${x + barW},${y(v) + r} V${top + plotH} Z`
         : '';
-      out.push(`<g><title>${agentLabel[a] ?? a}, ${label[c]}: ${v} violations per run over ${g.s.runs} runs (clean first time ${g.s.cleanFirst}/${g.s.runs})</title>${path ? `<path d="${path}" fill="${color[c]}"/>` : ''}<rect x="${x - 4}" y="${top}" width="${barW + 8}" height="${plotH}" fill="transparent"/>` +
-        `<text x="${x + barW / 2}" y="${y(v) - 6}" font-size="12" font-weight="600" text-anchor="middle" fill="var(--text-primary)">${v}</text></g>`);
+      out.push(`<g><title>${agentLabel[a] ?? a}, ${label[c]}: ${v.toFixed(2)} violations per task over ${g.s.runs} runs (clean first time ${g.s.cleanFirst}/${g.s.runs})</title>${path ? `<path d="${path}" fill="${color[c]}"/>` : ''}<rect x="${x - 1}" y="${top}" width="${barW + 2}" height="${plotH}" fill="transparent"/>` +
+        `<text x="${x + barW / 2}" y="${y(v) - 7}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">${v.toFixed(2)}</text></g>`);
     });
-    out.push(`<text x="${cx}" y="${top + plotH + 22}" font-size="13" text-anchor="middle" fill="var(--text-primary)">${agentLabel[a] ?? a}</text>`);
+    out.push(`<text x="${cx}" y="${top + plotH + 24}" font-size="14" text-anchor="middle" fill="var(--text-primary)">${agentLabel[a] ?? a}</text>`);
   });
   out.push(`<line x1="${left}" x2="${W - right}" y1="${top + plotH}" y2="${top + plotH}" stroke="var(--text-secondary)" stroke-width="1"/>`);
-  out.push(`<text x="${left}" y="${H - 14}" font-size="11" fill="var(--text-secondary)">Source: bench/results/${runIds.join(', ')} (raw JSON per run). Lower is better.</text>`);
+  out.push(`<text x="${left}" y="${H - 12}" font-size="11.5" fill="var(--text-secondary)">Source: ${outArg ? 'bench/results/' + dir.split('/').pop() : 'bench/results/' + runIds[0]}/REPORT.md, built from the raw JSON of every run.</text>`);
   out.push('</svg>');
   return out.join('\n');
 }
