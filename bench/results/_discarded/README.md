@@ -15,3 +15,6 @@ Fixed before the next run:
 - the Meko proxy pins the datapack and blocks cross-datapack tools;
 - checks run in a child process, and timeouts kill the whole process group;
 - every run's agent logs are scanned for paths outside its own workspace, and any hit is flagged in the results.
+
+## meko-2026-12-04b (stopped after 4 runs)
+A code bug in the rework-feedback step (a constant used before it was initialised) crashed the jobs that needed rework. It was restarted from a fixed commit as `meko-2026-12-04c`, so that every run in the published result comes from one code version.

@@ -1,0 +1,25 @@
+run meko-2026-12-04b: 8 tasks x 2 agents x 3 conditions
+T1-claude-file turn 0: 0 violations, tests true
+T1-claude-none turn 0: 8 violations, tests true
+job failed: ReferenceError: Cannot access 'STANDARDS' before initialization
+    at file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:153:43
+    at Array.map (<anonymous>)
+    at feedback (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:153:21)
+    at runOne (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:120:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async worker (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:205:13)
+    at async Promise.all (index 0)
+    at async pool (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:208:3)
+    at async file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:76:1
+T1-codex-file turn 0: 0 violations, tests true
+T1-codex-none turn 0: 11 violations, tests true
+job failed: ReferenceError: Cannot access 'STANDARDS' before initialization
+    at file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:153:43
+    at Array.map (<anonymous>)
+    at feedback (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:153:21)
+    at runOne (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:120:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async worker (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:205:13)
+    at async Promise.all (index 3)
+    at async pool (file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:208:3)
+    at async file:///home/dylan/cloud-work/projects/comp-contextcon/repo/bench/run.ts:76:1

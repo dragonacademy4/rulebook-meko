@@ -14,6 +14,7 @@ import { MekoClient } from '../memory/meko-client.ts';
 import { DEFAULT_CLAUDE_MODEL, ROOT, checkApp, instructions, readJsonl, runAgent, sh, type Agent } from '../agents/lib.ts';
 
 const APP = join(ROOT, 'app');
+const STANDARDS = new Map(buildDatapack(join(ROOT, 'standards')).map((e) => [e.id, e]));
 
 // none: no standards anywhere. memory: standards only in the shared memory.
 // file: every standard pasted into CLAUDE.md / AGENTS.md (the static-file comparison).
@@ -145,7 +146,6 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
 
 // Same feedback in every condition: the violations plus the full text of each broken rule,
 // so no condition has to go looking for a standard it can't see.
-const STANDARDS = new Map(buildDatapack(join(ROOT, 'standards')).map((e) => [e.id, e]));
 function feedback(check: CheckResult): string {
   const lines = check.violations.map((v) => `- [${v.rule}] ${v.file}:${v.line} ${v.message}`);
   if (check.testsPassed === false && !check.violations.some((v) => v.check === 'tests')) lines.push('- [R06] `npm test` is failing.');
