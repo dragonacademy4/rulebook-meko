@@ -1,0 +1,459 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "codex",
+  "condition": "memory-learned",
+  "backend": "meko",
+  "datapackId": "109cc6a7-65e4-410a-80a7-a2e395f419c0",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 69,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:54:15.426Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Booking refunds",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "id": "205d479e96b1ff046826472b4901022a"
+    },
+    {
+      "ts": "2026-12-04T03:54:21.962Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "money",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "R01-money-is-integer-pence",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 400,
+          "tokens_saved": 1600
+        },
+        "tokens_saved": 24600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.067Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "refunds",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons"
+      ],
+      "documents": [
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 800,
+          "tokens_saved": 200
+        },
+        "tokens_saved": 25200
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.178Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "dates",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err"
+      ],
+      "documents": [
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 800,
+          "tokens_saved": 1200
+        },
+        "tokens_saved": 24200
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.474Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "database migrations",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` ",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons"
+      ],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 2600
+        },
+        "tokens_saved": 21600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.610Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "naming",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 24600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.716Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "tests",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R06 (Every route file has a test file and the suite passes): Every file `src/routes/<name>.ts` has a matching `test/<name>.test.ts`. Tests use ",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard ADR-001 (Node built-ins only at runtime): the service runs on Node 22+ with no runtime npm dependencies. HTTP is `node:http`, the database is `"
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 23600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:22.862Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "errors",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 2000,
+          "tokens_saved": 1000
+        },
+        "tokens_saved": 22000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:23.026Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "IDs",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 23600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:23.302Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "audit logging personal data",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 25600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:54:23.571Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "205d479e96b1ff046826472b4901022a",
+        "query": "validation",
+        "datapack_id": "109cc6a7-65e4-410a-80a7-a2e395f419c0"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 400
+        },
+        "tokens_saved": 25400
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 110 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 69,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 372038,
+        "cachedInputTokens": 334720,
+        "outputTokens": 2801,
+        "reasoningTokens": 57
+      },
+      "costUsd": null
+    }
+  ]
+}

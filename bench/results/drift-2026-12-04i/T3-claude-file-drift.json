@@ -1,0 +1,86 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "claude",
+  "condition": "file-drift",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 31,
+  "memoryCalls": [],
+  "diffStat": " 6 files changed, 169 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 31,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 91274,
+        "cacheWriteTokens": 25748,
+        "outputTokens": 4610,
+        "numTurns": 4
+      },
+      "costUsd": 0.1673628
+    }
+  ]
+}

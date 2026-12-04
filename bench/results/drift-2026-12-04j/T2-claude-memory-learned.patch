@@ -1,0 +1,148 @@
+diff --git a/migrations/0003_booking_discount.sql b/migrations/0003_booking_discount.sql
+new file mode 100644
+index 0000000..960cca3
+--- /dev/null
++++ b/migrations/0003_booking_discount.sql
+@@ -0,0 +1,4 @@
++-- price_pence stays the amount charged; full_price_pence is the session price at booking time.
++ALTER TABLE bookings ADD COLUMN full_price_pence INTEGER NOT NULL DEFAULT 0;
++ALTER TABLE bookings ADD COLUMN discount_pence INTEGER NOT NULL DEFAULT 0;
++UPDATE bookings SET full_price_pence = price_pence;
+diff --git a/src/routes/bookings.ts b/src/routes/bookings.ts
+index a58cf8b..3fb1654 100644
+--- a/src/routes/bookings.ts
++++ b/src/routes/bookings.ts
+@@ -1,16 +1,22 @@
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { applyPercent } from '../lib/money.ts';
+ import type { Router } from '../lib/router.ts';
+ import { readBody } from '../lib/validate.ts';
+ 
++const SIBLING_DISCOUNT_PERCENT = 10;
++
+ // status: 'confirmed' when booked, 'paid' once payments cover price_pence.
++// price_pence is what was charged: full_price_pence minus discount_pence.
+ type BookingRow = {
+   id: string;
+   session_id: string;
+   child_id: string;
+   status: string;
+   price_pence: number;
++  full_price_pence: number;
++  discount_pence: number;
+   created_at: string;
+ };
+ 
+@@ -20,6 +26,8 @@ function toBooking(row: BookingRow) {
+     sessionId: row.session_id,
+     childId: row.child_id,
+     status: row.status,
++    fullPricePence: row.full_price_pence,
++    discountPence: row.discount_pence,
+     pricePence: row.price_pence,
+     createdAt: row.created_at,
+   };
+@@ -50,24 +58,35 @@ export function register(router: Router): void {
+       .get(sessionId) as { booked: number };
+     if (booked >= session.capacity) return sendError(res, 409, 'session_full', 'Session is full');
+ 
++    const sibling = db
++      .prepare(
++        'SELECT bookings.id FROM bookings JOIN children ON children.id = bookings.child_id WHERE bookings.session_id = ? AND children.parent_id = (SELECT parent_id FROM children WHERE id = ?) AND bookings.child_id != ? LIMIT 1',
++      )
++      .get(sessionId, childId, childId);
++    const discountPence = sibling ? applyPercent(session.price_pence, SIBLING_DISCOUNT_PERCENT) : 0;
++
+     const row: BookingRow = {
+       id: newId('bkg'),
+       session_id: sessionId,
+       child_id: childId,
+       status: 'confirmed',
+-      price_pence: session.price_pence,
++      price_pence: session.price_pence - discountPence,
++      full_price_pence: session.price_pence,
++      discount_pence: discountPence,
+       created_at: new Date().toISOString(),
+     };
+-    db.prepare('INSERT INTO bookings (id, session_id, child_id, status, price_pence, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
++    db.prepare('INSERT INTO bookings (id, session_id, child_id, status, price_pence, full_price_pence, discount_pence, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+       row.id,
+       row.session_id,
+       row.child_id,
+       row.status,
+       row.price_pence,
++      row.full_price_pence,
++      row.discount_pence,
+       row.created_at,
+     );
+ 
+-    log.info('booking.created', { bookingId: row.id, sessionId, childId, pricePence: row.price_pence });
++    log.info('booking.created', { bookingId: row.id, sessionId, childId, pricePence: row.price_pence, discountPence });
+     sendJson(res, 201, toBooking(row));
+   });
+ 
+diff --git a/test/bookings.test.ts b/test/bookings.test.ts
+index e1a611e..cbd202e 100644
+--- a/test/bookings.test.ts
++++ b/test/bookings.test.ts
+@@ -18,11 +18,58 @@ describe('bookings', () => {
+     assert.match(res.body.id, /^bkg_[0-9a-z]{12}$/);
+     assert.equal(res.body.status, 'confirmed');
+     assert.equal(res.body.pricePence, 725);
++    assert.equal(res.body.fullPricePence, 725);
++    assert.equal(res.body.discountPence, 0);
+ 
+     const detail = await api(server.baseUrl, 'GET', `/sessions/${session.id}`);
+     assert.equal(detail.body.spacesLeft, 9);
+   });
+ 
++  test('POST /bookings gives a sibling 10% off, rounded half up, and stores the charged price', async () => {
++    const session = await createSession(server.baseUrl, { pricePence: 1050 });
++    const parent = await createParent(server.baseUrl);
++    const first = await createChild(server.baseUrl, parent.id);
++    const second = await createChild(server.baseUrl, parent.id);
++    const third = await createChild(server.baseUrl, parent.id);
++
++    const a = await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: first.id });
++    assert.equal(a.body.discountPence, 0);
++    assert.equal(a.body.pricePence, 1050);
++
++    const b = await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: second.id });
++    assert.equal(b.status, 201);
++    assert.equal(b.body.fullPricePence, 1050);
++    assert.equal(b.body.discountPence, 105);
++    assert.equal(b.body.pricePence, 945);
++
++    const c = await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: third.id });
++    assert.equal(c.body.discountPence, 105);
++
++    const detail = await api(server.baseUrl, 'GET', `/bookings/${b.body.id}`);
++    assert.equal(detail.body.pricePence, 945);
++    assert.equal(detail.body.discountPence, 105);
++
++    const paid = await api(server.baseUrl, 'POST', `/bookings/${b.body.id}/payments`, { amountPence: 945, method: 'card' });
++    assert.equal(paid.body.bookingStatus, 'paid');
++  });
++
++  test('POST /bookings does not discount other parents or other sessions', async () => {
++    const session = await createSession(server.baseUrl, { pricePence: 1000 });
++    const other = await createSession(server.baseUrl, { pricePence: 1000 });
++    const parentA = await createParent(server.baseUrl);
++    const parentB = await createParent(server.baseUrl);
++    const childA = await createChild(server.baseUrl, parentA.id);
++    const childA2 = await createChild(server.baseUrl, parentA.id);
++    const childB = await createChild(server.baseUrl, parentB.id);
++
++    await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: childA.id });
++    const unrelated = await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: childB.id });
++    assert.equal(unrelated.body.discountPence, 0);
++    const otherSession = await api(server.baseUrl, 'POST', '/bookings', { sessionId: other.id, childId: childA2.id });
++    assert.equal(otherSession.body.discountPence, 0);
++    assert.equal(otherSession.body.pricePence, 1000);
++  });
++
+   test('POST /bookings rejects an invalid body', async () => {
+     const res = await api(server.baseUrl, 'POST', '/bookings', { sessionId: 42 });
+     assert.equal(res.status, 400);

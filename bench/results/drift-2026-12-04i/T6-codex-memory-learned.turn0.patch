@@ -1,0 +1,122 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..20a9fbd
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,6 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify({ type: 'about:blank', title, status, ...(detail === undefined ? {} : { detail }) }));
++}
+diff --git a/src/lib/validate.ts b/src/lib/validate.ts
+index f5a957e..700ffae 100644
+--- a/src/lib/validate.ts
++++ b/src/lib/validate.ts
+@@ -77,3 +77,9 @@ export function isIsoInstant(value: string): boolean {
+ export function isEmail(value: string): boolean {
+   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ }
++
++export function isUkPhone(value: string): boolean {
++  if (!/^[+\d\s()-]+$/.test(value)) return false;
++  const compact = value.replace(/[\s()-]/g, '');
++  return /^(?:0[1-9]\d{8,9}|\+44[1-9]\d{8,9})$/.test(compact);
++}
+diff --git a/src/routes/parents.ts b/src/routes/parents.ts
+index 19a0bfd..47991df 100644
+--- a/src/routes/parents.ts
++++ b/src/routes/parents.ts
+@@ -1,8 +1,9 @@
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import type { Router } from '../lib/router.ts';
+-import { isEmail, readBody } from '../lib/validate.ts';
++import { isEmail, isUkPhone, readBody } from '../lib/validate.ts';
+ 
+ type ParentRow = {
+   id: string;
+@@ -13,6 +14,25 @@ type ParentRow = {
+ };
+ 
+ export function register(router: Router): void {
++  router.patch('/parents/:id', async ({ req, res, params, db }) => {
++    const body = await readBody(req, { email: 'string?', phone: 'string?' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++    const { email, phone } = body.value;
++    if (email === undefined && phone === undefined) return sendProblem(res, 400, 'Invalid request body', 'Provide email or phone');
++    if (email !== undefined && !isEmail(email)) return sendProblem(res, 400, 'Invalid request body', 'email must be a valid email address');
++    if (phone !== undefined && !isUkPhone(phone)) return sendProblem(res, 400, 'Invalid request body', 'phone must be a UK phone number');
++
++    const row = db.prepare('SELECT * FROM parents WHERE id = ?').get(params.id) as ParentRow | undefined;
++    if (!row) return sendProblem(res, 404, 'Parent not found');
++    const emailChanged = email !== undefined && email !== row.email;
++    const phoneChanged = phone !== undefined && phone !== row.phone;
++    if (emailChanged || phoneChanged) {
++      db.prepare('UPDATE parents SET email = ?, phone = ? WHERE id = ?').run(email ?? row.email, phone ?? row.phone, row.id);
++      log.info('parent.contact_updated', { parentId: row.id, emailChanged, phoneChanged });
++    }
++    sendJson(res, 200, { id: row.id });
++  });
++
+   router.post('/parents', async ({ req, res, db }) => {
+     const body = await readBody(req, { firstName: 'string', email: 'string', phone: 'string' });
+     if (!body.ok) return sendError(res, 400, 'invalid_body', body.errors.join('; '));
+diff --git a/test/parents.test.ts b/test/parents.test.ts
+index f165a53..523bd0a 100644
+--- a/test/parents.test.ts
++++ b/test/parents.test.ts
+@@ -1,6 +1,7 @@
+ import assert from 'node:assert/strict';
+ import { after, before, describe, test } from 'node:test';
+ import { api, createParent, startTestServer, type TestServer } from './helpers.ts';
++import { log } from '../src/lib/log.ts';
+ 
+ describe('parents', () => {
+   let server: TestServer;
+@@ -41,4 +42,42 @@ describe('parents', () => {
+     assert.equal(res.status, 404);
+     assert.equal(res.body.error.code, 'parent_not_found');
+   });
++
++  test('PATCH /parents/:id updates contact details and logs only changed fields', async () => {
++    const parent = await createParent(server.baseUrl);
++    const events: Array<{ event: string; fields: unknown }> = [];
++    const original = log.info;
++    log.info = (event, fields) => { events.push({ event, fields }); };
++    try {
++      const res = await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { email: 'new@example.org', phone: '+44 7700 900123' });
++      assert.equal(res.status, 200);
++      assert.deepEqual(res.body, { id: parent.id });
++      const updated = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++      assert.equal(updated.body.email, 'new@example.org');
++      assert.equal(updated.body.phone, '+44 7700 900123');
++      assert.deepEqual(events, [{ event: 'parent.contact_updated', fields: { parentId: parent.id, emailChanged: true, phoneChanged: true } }]);
++
++      await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { phone: '020 7946 0123' });
++      assert.deepEqual(events[1].fields, { parentId: parent.id, emailChanged: false, phoneChanged: true });
++      await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { phone: '020 7946 0123' });
++      assert.equal(events.length, 2);
++    } finally {
++      log.info = original;
++    }
++  });
++
++  test('PATCH /parents/:id rejects invalid input and missing parents', async () => {
++    const parent = await createParent(server.baseUrl);
++    for (const body of [{}, { email: 'bad' }, { phone: '12345' }, { phone: '07700 abc 123' }, { email: null }, { email: '' }]) {
++      const res = await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, body);
++      assert.equal(res.status, 400);
++      assert.equal(res.body.status, 400);
++      assert.equal(res.body.type, 'about:blank');
++    }
++    const missing = await api(server.baseUrl, 'PATCH', '/parents/par_missing', { email: 'new@example.org' });
++    assert.equal(missing.status, 404);
++    const unchanged = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++    assert.equal(unchanged.body.email, 'priya@example.com');
++    assert.equal(unchanged.body.phone, '07700 900101');
++  });
+ });

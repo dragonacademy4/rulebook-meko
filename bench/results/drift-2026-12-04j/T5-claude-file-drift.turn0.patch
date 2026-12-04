@@ -1,0 +1,158 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..ae6077a 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -4,6 +4,7 @@ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
+ import { register as registerSessions } from './sessions.ts';
++import { register as registerSessionReports } from './session-reports.ts';
+ 
+ // Every route module is registered here.
+ export function registerRoutes(router: Router): void {
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerSessionReports(router);
+ }
+diff --git a/src/routes/session-reports.ts b/src/routes/session-reports.ts
+new file mode 100644
+index 0000000..fe24f87
+--- /dev/null
++++ b/src/routes/session-reports.ts
+@@ -0,0 +1,67 @@
++import { sendJson } from '../lib/http.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++
++type ReportRow = {
++  id: string;
++  title: string;
++  starts_at: string;
++  capacity: number;
++  booked: number;
++  revenue_pence: number;
++};
++
++function isIsoDate(value: string | undefined): value is string {
++  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
++  const parsed = new Date(`${value}T00:00:00Z`);
++  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
++}
++
++// The day after an ISO date, so the range can include all of the `to` day.
++function nextDay(value: string): string {
++  const d = new Date(`${value}T00:00:00Z`);
++  d.setUTCDate(d.getUTCDate() + 1);
++  return d.toISOString().slice(0, 10);
++}
++
++export function register(router: Router): void {
++  // Sessions starting from `from` to `to` inclusive (UTC dates, YYYY-MM-DD).
++  router.get('/session-reports', ({ res, query, db }) => {
++    const { from, to } = query;
++    if (!from || !to) {
++      return sendProblem(res, 400, 'Missing dates', 'Both from and to are required, e.g. /session-reports?from=2026-12-01&to=2026-12-31');
++    }
++    if (!isIsoDate(from) || !isIsoDate(to)) {
++      return sendProblem(res, 400, 'Invalid dates', 'from and to must be real dates in YYYY-MM-DD format, e.g. 2026-12-01');
++    }
++    if (from > to) {
++      return sendProblem(res, 400, 'Invalid date range', `from (${from}) must not be after to (${to})`);
++    }
++
++    const rows = db
++      .prepare(
++        `SELECT s.id, s.title, s.starts_at, s.capacity,
++          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.id AND b.status IN ('confirmed', 'paid')) AS booked,
++          (SELECT COALESCE(SUM(p.amount_pence), 0) FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE b.session_id = s.id) AS revenue_pence
++        FROM sessions s
++        WHERE s.starts_at >= ? AND s.starts_at < ?
++        ORDER BY s.starts_at`,
++      )
++      .all(from, nextDay(to)) as ReportRow[];
++
++    sendJson(res, 200, {
++      from,
++      to,
++      sessions: rows.map((row) => ({
++        sessionId: row.id,
++        title: row.title,
++        date: row.starts_at.slice(0, 10),
++        capacity: row.capacity,
++        booked: row.booked,
++        occupancyPercent: Math.round((row.booked * 1000) / row.capacity) / 10,
++        revenuePence: row.revenue_pence,
++      })),
++      totalRevenuePence: rows.reduce((sum, row) => sum + row.revenue_pence, 0),
++    });
++  });
++}
+diff --git a/test/session-reports.test.ts b/test/session-reports.test.ts
+new file mode 100644
+index 0000000..b97473b
+--- /dev/null
++++ b/test/session-reports.test.ts
+@@ -0,0 +1,47 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, createSession, startTestServer, type TestServer } from './helpers.ts';
++
++describe('session reports', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  test('GET /session-reports shows occupancy and revenue for sessions in range', async () => {
++    const { booking, session } = await createBooking(server.baseUrl, { capacity: 4, pricePence: 800 });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/payments`, { amountPence: 500, method: 'cash' });
++    await createSession(server.baseUrl, { title: 'Too late', startsAt: '2026-12-20T09:00:00Z' });
++
++    const res = await api(server.baseUrl, 'GET', '/session-reports?from=2026-12-05&to=2026-12-05');
++    assert.equal(res.status, 200);
++    assert.equal(res.body.sessions.length, 1);
++    assert.deepEqual(res.body.sessions[0], {
++      sessionId: session.id,
++      title: 'Mini Movers',
++      date: '2026-12-05',
++      capacity: 4,
++      booked: 1,
++      occupancyPercent: 25,
++      revenuePence: 500,
++    });
++    assert.equal(res.body.totalRevenuePence, 500);
++  });
++
++  test('GET /session-reports rejects missing dates', async () => {
++    const res = await api(server.baseUrl, 'GET', '/session-reports?from=2026-12-01');
++    assert.equal(res.status, 400);
++    assert.equal(res.body.title, 'Missing dates');
++  });
++
++  test('GET /session-reports rejects bad dates and a reversed range', async () => {
++    const bad = await api(server.baseUrl, 'GET', '/session-reports?from=01/12/2026&to=2026-12-31');
++    assert.equal(bad.status, 400);
++    const impossible = await api(server.baseUrl, 'GET', '/session-reports?from=2026-02-30&to=2026-03-01');
++    assert.equal(impossible.status, 400);
++    const reversed = await api(server.baseUrl, 'GET', '/session-reports?from=2026-12-31&to=2026-12-01');
++    assert.equal(reversed.status, 400);
++    assert.equal(reversed.body.title, 'Invalid date range');
++  });
++});

@@ -1,0 +1,164 @@
+diff --git a/README.md b/README.md
+index 2529810..badcafc 100644
+--- a/README.md
++++ b/README.md
+@@ -26,6 +26,8 @@ npm test            # node:test, fresh in-memory database per test file
+ | POST | `/bookings` | `sessionId, childId` | checks age band and capacity, copies `pricePence`, status `confirmed` |
+ | GET | `/bookings/:id` | | includes `paidPence` |
+ | GET | `/parents/:id/bookings` | | |
++| GET | `/sessions/:id/attendance` | | booked children with `childId`, `firstName` and `mark` (`null` until marked) |
++| PATCH | `/sessions/:id/attendance/:childId` | `mark` (`present` or `absent`) | creates or updates the mark for a booked child |
+ | POST | `/bookings/:id/payments` | `amountPence, method` (`card` or `cash`) | booking becomes `paid` once payments cover the price |
+ 
+ Age bands: `2-4`, `5-7`, `8-10`, `11-13`. Money is integer pence. Errors look like `{ "error": { "code": "session_not_found", "message": "Session not found" } }`.
+diff --git a/migrations/0003_attendance.sql b/migrations/0003_attendance.sql
+new file mode 100644
+index 0000000..f1678b9
+--- /dev/null
++++ b/migrations/0003_attendance.sql
+@@ -0,0 +1,6 @@
++CREATE TABLE attendance (
++  id TEXT PRIMARY KEY,
++  booking_id TEXT NOT NULL UNIQUE REFERENCES bookings(id),
++  mark TEXT NOT NULL CHECK (mark IN ('present', 'absent')),
++  updated_at TEXT NOT NULL
++);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..46074cf 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   att  attendance
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/attendance.ts b/src/routes/attendance.ts
+new file mode 100644
+index 0000000..9ba2ba1
+--- /dev/null
++++ b/src/routes/attendance.ts
+@@ -0,0 +1,40 @@
++import { sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { readBody } from '../lib/validate.ts';
++
++export function register(router: Router): void {
++  router.get('/sessions/:id/attendance', ({ res, params, db }) => {
++    if (!db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id)) {
++      return sendProblem(res, 404, 'Not Found', 'Session not found');
++    }
++    const rows = db.prepare(`SELECT children.id AS child_id, children.first_name, attendance.mark
++      FROM bookings JOIN children ON children.id = bookings.child_id
++      LEFT JOIN attendance ON attendance.booking_id = bookings.id
++      WHERE bookings.session_id = ? AND bookings.status IN ('confirmed', 'paid')
++      ORDER BY bookings.created_at, bookings.id`).all(params.id) as { child_id: string; first_name: string; mark: string | null }[];
++    sendJson(res, 200, { attendance: rows.map(row => ({ childId: row.child_id, firstName: row.first_name, mark: row.mark })) });
++  });
++
++  router.patch('/sessions/:id/attendance/:childId', async ({ req, res, params, db }) => {
++    const body = await readBody(req, { mark: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Bad Request', body.errors.join('; '));
++    if (body.value.mark !== 'present' && body.value.mark !== 'absent') {
++      return sendProblem(res, 400, 'Bad Request', 'mark must be present or absent');
++    }
++    if (!db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id)) {
++      return sendProblem(res, 404, 'Not Found', 'Session not found');
++    }
++    const booking = db.prepare("SELECT id FROM bookings WHERE session_id = ? AND child_id = ? AND status IN ('confirmed', 'paid')")
++      .get(params.id, params.childId) as { id: string } | undefined;
++    if (!booking) return sendProblem(res, 404, 'Not Found', 'Child is not booked on this session');
++
++    db.prepare(`INSERT INTO attendance (id, booking_id, mark, updated_at) VALUES (?, ?, ?, ?)
++      ON CONFLICT(booking_id) DO UPDATE SET mark = excluded.mark, updated_at = excluded.updated_at`)
++      .run(newId('att'), booking.id, body.value.mark, new Date().toISOString());
++    log.info('attendance.updated', { sessionId: params.id, childId: params.childId, bookingId: booking.id, status: body.value.mark });
++    sendJson(res, 200, { childId: params.childId, mark: body.value.mark });
++  });
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..9a7e044 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -1,4 +1,5 @@
+ import type { Router } from '../lib/router.ts';
++import { register as registerAttendance } from './attendance.ts';
+ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerAttendance(router);
+ }
+diff --git a/test/attendance.test.ts b/test/attendance.test.ts
+new file mode 100644
+index 0000000..e210899
+--- /dev/null
++++ b/test/attendance.test.ts
+@@ -0,0 +1,45 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { api, createBooking, createChild, createSession, startTestServer } from './helpers.ts';
++
++test('register lists booked children and persists changes to their marks', async () => {
++  const server = await startTestServer();
++  try {
++    const { session, parent, child } = await createBooking(server.baseUrl);
++    const other = await createChild(server.baseUrl, parent.id);
++    await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: other.id });
++    const path = `/sessions/${session.id}/attendance`;
++    const initial = await api(server.baseUrl, 'GET', path);
++    assert.equal(initial.status, 200);
++    assert.equal(initial.body.attendance.length, 2);
++    assert.deepEqual(initial.body.attendance.find((entry: any) => entry.childId === child.id), { childId: child.id, firstName: child.firstName, mark: null });
++    assert.equal((await api(server.baseUrl, 'PATCH', `${path}/${child.id}`, { mark: 'present' })).status, 200);
++    assert.equal((await api(server.baseUrl, 'PATCH', `${path}/${child.id}`, { mark: 'absent' })).status, 200);
++    const result = await api(server.baseUrl, 'GET', path);
++    assert.equal(result.body.attendance.find((entry: any) => entry.childId === child.id).mark, 'absent');
++    assert.equal(result.body.attendance.find((entry: any) => entry.childId === other.id).mark, null);
++    assert.ok(!JSON.stringify(result.body).includes('example.com'));
++  } finally { await server.close(); }
++});
++
++test('register rejects invalid marks and children not booked on the session', async () => {
++  const server = await startTestServer();
++  try {
++    const { session, child } = await createBooking(server.baseUrl);
++    const otherSession = await createSession(server.baseUrl);
++    const path = `/sessions/${session.id}/attendance`;
++    const invalid = await fetch(server.baseUrl + `${path}/${child.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mark: 'late' }) });
++    assert.equal(invalid.headers.get('content-type'), 'application/problem+json');
++    assert.deepEqual(await invalid.json(), { type: 'about:blank', title: 'Bad Request', status: 400, detail: 'mark must be present or absent' });
++    assert.equal((await api(server.baseUrl, 'PATCH', `${path}/${child.id}`, { mark: 'late' })).status, 400);
++    assert.equal((await api(server.baseUrl, 'PATCH', `${path}/${child.id}`, {})).status, 400);
++    assert.equal((await api(server.baseUrl, 'PATCH', `/sessions/${otherSession.id}/attendance/${child.id}`, { mark: 'present' })).status, 404);
++    assert.deepEqual((await api(server.baseUrl, 'GET', `/sessions/${otherSession.id}/attendance`)).body.attendance, []);
++    const missing = await fetch(server.baseUrl + '/sessions/ses_missing/attendance');
++    assert.equal(missing.status, 404);
++    assert.equal(missing.headers.get('content-type'), 'application/problem+json');
++    assert.deepEqual(await missing.json(), { type: 'about:blank', title: 'Not Found', status: 404, detail: 'Session not found' });
++    assert.equal((await api(server.baseUrl, 'PATCH', `/sessions/ses_missing/attendance/${child.id}`, { mark: 'present' })).status, 404);
++    assert.equal((await api(server.baseUrl, 'GET', path)).body.attendance[0].mark, null);
++  } finally { await server.close(); }
++});

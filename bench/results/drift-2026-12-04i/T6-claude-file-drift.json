@@ -1,0 +1,86 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "claude",
+  "condition": "file-drift",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 27,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 75 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 27,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 57107,
+        "cacheWriteTokens": 18250,
+        "outputTokens": 3127,
+        "numTurns": 3
+      },
+      "costUsd": 0.1157034
+    }
+  ]
+}

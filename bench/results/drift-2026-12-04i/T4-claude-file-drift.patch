@@ -1,0 +1,106 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/booking-confirmations.ts b/src/routes/booking-confirmations.ts
+new file mode 100644
+index 0000000..5e792ca
+--- /dev/null
++++ b/src/routes/booking-confirmations.ts
+@@ -0,0 +1,37 @@
++import { formatUkDate, formatUkTime } from '../lib/dates.ts';
++import { sendJson } from '../lib/http.ts';
++import { formatPounds } from '../lib/money.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++
++type ConfirmationRow = {
++  id: string;
++  price_pence: number;
++  title: string;
++  starts_at: string;
++  parent_first_name: string;
++  child_first_name: string;
++};
++
++export function register(router: Router): void {
++  router.get('/bookings/:id/confirmation-message', ({ res, params, db }) => {
++    const row = db
++      .prepare(
++        `SELECT bookings.id, bookings.price_pence, sessions.title, sessions.starts_at,
++                parents.first_name AS parent_first_name, children.first_name AS child_first_name
++         FROM bookings
++         JOIN sessions ON sessions.id = bookings.session_id
++         JOIN children ON children.id = bookings.child_id
++         JOIN parents ON parents.id = children.parent_id
++         WHERE bookings.id = ?`,
++      )
++      .get(params.id) as ConfirmationRow | undefined;
++    if (!row) return sendProblem(res, 404, 'Booking not found', 'No booking exists with that id');
++
++    const message =
++      `Hi ${row.parent_first_name}, ${row.child_first_name} is booked on ${row.title} ` +
++      `on ${formatUkDate(row.starts_at)} at ${formatUkTime(row.starts_at)}. ` +
++      `Price: ${formatPounds(row.price_pence)}. See you there!`;
++    sendJson(res, 200, { bookingId: row.id, message });
++  });
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..3faa03b 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -1,4 +1,5 @@
+ import type { Router } from '../lib/router.ts';
++import { register as registerBookingConfirmations } from './booking-confirmations.ts';
+ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+@@ -11,5 +12,6 @@ export function registerRoutes(router: Router): void {
+   registerParents(router);
+   registerChildren(router);
+   registerBookings(router);
++  registerBookingConfirmations(router);
+   registerPayments(router);
+ }
+diff --git a/test/booking-confirmations.test.ts b/test/booking-confirmations.test.ts
+new file mode 100644
+index 0000000..2774cb9
+--- /dev/null
++++ b/test/booking-confirmations.test.ts
+@@ -0,0 +1,26 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, startTestServer, type TestServer } from './helpers.ts';
++
++describe('booking confirmations', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  test('GET /bookings/:id/confirmation-message returns the parent message', async () => {
++    const { booking } = await createBooking(server.baseUrl, { pricePence: 650 });
++    const res = await api(server.baseUrl, 'GET', `/bookings/${booking.id}/confirmation-message`);
++    assert.equal(res.status, 200);
++    assert.equal(res.body.bookingId, booking.id);
++    assert.equal(res.body.message, 'Hi Priya, Arlo is booked on Mini Movers on 05/12/2026 at 09:00. Price: £6.50. See you there!');
++  });
++
++  test('GET /bookings/:id/confirmation-message returns a problem for an unknown booking', async () => {
++    const res = await api(server.baseUrl, 'GET', '/bookings/bkg_missing/confirmation-message');
++    assert.equal(res.status, 404);
++    assert.equal(res.body.title, 'Booking not found');
++    assert.equal(res.body.status, 404);
++  });
++});

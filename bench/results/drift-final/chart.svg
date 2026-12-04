@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="t">Rule violations per task on the first attempt, by agent and condition</title>
+<desc id="d">Claude Code, Two files, drifted: 0.00 violations per task over 16 runs. Claude Code, Meko, decision learned by Claude: 0.69 violations per task over 16 runs. Codex CLI, Two files, drifted: 4.50 violations per task over 16 runs. Codex CLI, Meko, decision learned by Claude: 0.13 violations per task over 16 runs.</desc>
+<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500}}</style>
+<rect width="760" height="440" fill="var(--surface-1)"/>
+<text x="56" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>
+<text x="56" y="52" font-size="13" fill="var(--text-secondary)">Average of 16 runs per bar · counted by checks/ · lower is better</text>
+<rect x="56" y="70" width="12" height="12" rx="3" fill="var(--series-2)"/><text x="74" y="80" font-size="12.5" fill="var(--text-secondary)">Two files, drifted</text>
+<rect x="210.8" y="70" width="12" height="12" rx="3" fill="var(--series-1)"/><text x="228.8" y="80" font-size="12.5" fill="var(--text-secondary)">Meko, decision learned by Claude</text>
+<line x1="56" x2="736" y1="384" y2="384" stroke="var(--grid)" stroke-width="1"/>
+<text x="48" y="388" font-size="12" text-anchor="end" fill="var(--text-secondary)">0</text>
+<line x1="56" x2="736" y1="293.33333333333337" y2="293.33333333333337" stroke="var(--grid)" stroke-width="1"/>
+<text x="48" y="297.33333333333337" font-size="12" text-anchor="end" fill="var(--text-secondary)">2</text>
+<line x1="56" x2="736" y1="202.66666666666669" y2="202.66666666666669" stroke="var(--grid)" stroke-width="1"/>
+<text x="48" y="206.66666666666669" font-size="12" text-anchor="end" fill="var(--text-secondary)">4</text>
+<line x1="56" x2="736" y1="112" y2="112" stroke="var(--grid)" stroke-width="1"/>
+<text x="48" y="116" font-size="12" text-anchor="end" fill="var(--text-secondary)">6</text>
+<g><title>Claude Code, Two files, drifted: 0.00 violations per task over 16 runs (clean first time 16/16)</title><rect x="160" y="112" width="66" height="272" fill="transparent"/><text x="193" y="377" font-size="13" font-weight="600" text-anchor="middle" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">0.00</text></g>
+<g><title>Claude Code, Meko, decision learned by Claude: 0.69 violations per task over 16 runs (clean first time 13/16)</title><path d="M227,384 V356.8333333333333 Q227,352.8333333333333 231,352.8333333333333 H287 Q291,352.8333333333333 291,356.8333333333333 V384 Z" fill="var(--series-1)"/><rect x="226" y="112" width="66" height="272" fill="transparent"/><text x="259" y="345.8333333333333" font-size="13" font-weight="600" text-anchor="middle" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">0.69</text></g>
+<text x="226" y="408" font-size="14" text-anchor="middle" fill="var(--text-primary)">Claude Code</text>
+<g><title>Codex CLI, Two files, drifted: 4.50 violations per task over 16 runs (clean first time 2/16)</title><path d="M501,384 V184 Q501,180 505,180 H561 Q565,180 565,184 V384 Z" fill="var(--series-2)"/><rect x="500" y="112" width="66" height="272" fill="transparent"/><text x="533" y="173" font-size="13" font-weight="600" text-anchor="middle" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">4.50</text></g>
+<g><title>Codex CLI, Meko, decision learned by Claude: 0.13 violations per task over 16 runs (clean first time 14/16)</title><path d="M567,384 V381.16666666666663 Q567,378.3333333333333 569.8333333333334,378.3333333333333 H628.1666666666666 Q631,378.3333333333333 631,381.16666666666663 V384 Z" fill="var(--series-1)"/><rect x="566" y="112" width="66" height="272" fill="transparent"/><text x="599" y="371.3333333333333" font-size="13" font-weight="600" text-anchor="middle" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">0.13</text></g>
+<text x="566" y="408" font-size="14" text-anchor="middle" fill="var(--text-primary)">Codex CLI</text>
+<line x1="56" x2="736" y1="384" y2="384" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="56" y="428" font-size="11.5" fill="var(--text-secondary)">Source: bench/results/drift-final/REPORT.md, built from the raw JSON of every run.</text>
+</svg>

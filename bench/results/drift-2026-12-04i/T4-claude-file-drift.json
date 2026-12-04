@@ -1,0 +1,86 @@
+{
+  "task": "T4",
+  "title": "Booking confirmation message",
+  "agent": "claude",
+  "condition": "file-drift",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 17,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 73 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an endpoint that returns the text of the booking confirmation message we send to parents, e.g. \"Hi Sam, Ava is booked on Mini Movers on <date> at <time>. Price: <price>. See you there!\" (use the parent's and child's first names). Return it as JSON with the message and the booking id. It should 404 nicely for unknown bookings.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 17,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 57279,
+        "cacheWriteTokens": 17615,
+        "outputTokens": 2183,
+        "numTurns": 3
+      },
+      "costUsd": 0.10375780000000001
+    }
+  ]
+}

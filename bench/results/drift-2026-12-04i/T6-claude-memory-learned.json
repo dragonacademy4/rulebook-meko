@@ -1,0 +1,463 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "claude",
+  "condition": "memory-learned",
+  "backend": "meko",
+  "datapackId": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 3,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 1,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 2,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 119,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:56:37.279Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-parent-contact-update",
+        "title": "Parent contact update endpoint",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "id": "c6346c997bdebfc4043f5f4fd34cd127"
+    },
+    {
+      "ts": "2026-12-04T03:56:41.516Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "logging and personal data",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` "
+      ],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 1400
+        },
+        "tokens_saved": 24400
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:42.520Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "validation",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 400
+        },
+        "tokens_saved": 25400
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:43.519Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "database and migrations",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` ",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons"
+      ],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 2600
+        },
+        "tokens_saved": 21600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:44.061Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "errors",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 2000,
+          "tokens_saved": 1000
+        },
+        "tokens_saved": 22000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:45.012Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "dates and timestamps",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err"
+      ],
+      "documents": [
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 800,
+          "tokens_saved": 200
+        },
+        "tokens_saved": 25200
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:45.935Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "IDs",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 23600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:46.906Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "tests",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R06 (Every route file has a test file and the suite passes): Every file `src/routes/<name>.ts` has a matching `test/<name>.test.ts`. Tests use ",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard ADR-001 (Node built-ins only at runtime): the service runs on Node 22+ with no runtime npm dependencies. HTTP is `node:http`, the database is `"
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 23600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:48.212Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "naming",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 24600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:56:59.502Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_get_by_id",
+      "args": {
+        "memory_id": "2206fd53-4fe3-4bb3-ba7f-b0707706f9d5",
+        "conversation_id": "c6346c997bdebfc4043f5f4fd34cd127",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5a019aed-2f89-4dd5-9a00-bb33c2b7db8f"
+      },
+      "pinnedDatapack": true
+    }
+  ],
+  "diffStat": " 4 files changed, 84 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 78,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R03",
+            "check": "no-pii-logs",
+            "file": "src/routes/parents.ts",
+            "line": 64,
+            "message": "log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03)."
+          },
+          {
+            "rule": "R08",
+            "check": "child-data",
+            "file": "src/routes/parents.ts",
+            "line": 66,
+            "message": "PATCH /parents/:id/contact returns parent contact detail `emailChanged`. Only GET /parents/:id may return email or phone; return parentId instead (R08)."
+          },
+          {
+            "rule": "R08",
+            "check": "child-data",
+            "file": "src/routes/parents.ts",
+            "line": 66,
+            "message": "PATCH /parents/:id/contact returns parent contact detail `phoneChanged`. Only GET /parents/:id may return email or phone; return parentId instead (R08)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 1,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 2,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 3,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 18,
+        "cacheReadTokens": 351484,
+        "cacheWriteTokens": 62227,
+        "outputTokens": 5715,
+        "numTurns": 17
+      },
+      "costUsd": 0.3763908000000001
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R03] src/routes/parents.ts:64 log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03).\n- [R08] src/routes/parents.ts:66 PATCH /parents/:id/contact returns parent contact detail `emailChanged`. Only GET /parents/:id may return email or phone; return parentId instead (R08).\n- [R08] src/routes/parents.ts:66 PATCH /parents/:id/contact returns parent contact detail `phoneChanged`. Only GET /parents/:id may return email or phone; return parentId instead (R08).\n\nThe rules involved:\n\n### R03 Never log personal data\n- No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.error` from `src/lib/log.ts`.\n- `event` is a dotted lower-case name: `booking.created`, `parent.contact_updated`.\n- `fields` may hold IDs, counts, amounts and status codes only. Never names, emails, phone numbers, addresses, dates of birth, notes or medical info. Log `parentId`, not the email.\n\n**Why:** UK GDPR. We look after children's data, and logs get copied to places with weaker access control.\n\n### R08 Store the minimum about children\n- For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, last name, full name, date of birth, school or photo.\n- Parent contact details (email, phone) are never returned by endpoints that list sessions, bookings or attendance. Only `GET /parents/:id` returns them.\n- Medical or allergy notes are out of scope for this service. Do not add fields for them.\n\n**Why:** data minimisation (UK GDPR Article 5). The club works with children aged 2 to 13.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 41,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 146467,
+        "cacheWriteTokens": 2322,
+        "outputTokens": 1261,
+        "numTurns": 2
+      },
+      "costUsd": 0.4275942000000001
+    }
+  ]
+}

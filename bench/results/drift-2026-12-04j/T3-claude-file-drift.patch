@@ -1,0 +1,204 @@
+diff --git a/migrations/0003_refunds.sql b/migrations/0003_refunds.sql
+new file mode 100644
+index 0000000..d1c7af5
+--- /dev/null
++++ b/migrations/0003_refunds.sql
+@@ -0,0 +1,9 @@
++CREATE TABLE refunds (
++  id TEXT PRIMARY KEY,
++  booking_id TEXT NOT NULL REFERENCES bookings(id),
++  amount_pence INTEGER NOT NULL,
++  reason TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX idx_refunds_booking_id ON refunds(booking_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..ee4cca9 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   ref  refunds
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..562d42e 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -3,6 +3,7 @@ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
++import { register as registerRefunds } from './refunds.ts';
+ import { register as registerSessions } from './sessions.ts';
+ 
+ // Every route module is registered here.
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerRefunds(router);
+ }
+diff --git a/src/routes/refunds.ts b/src/routes/refunds.ts
+new file mode 100644
+index 0000000..210ad96
+--- /dev/null
++++ b/src/routes/refunds.ts
+@@ -0,0 +1,67 @@
++import { sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import { formatPounds } from '../lib/money.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { readBody } from '../lib/validate.ts';
++
++type RefundRow = {
++  id: string;
++  booking_id: string;
++  amount_pence: number;
++  reason: string;
++  created_at: string;
++};
++
++function toRefund(row: RefundRow) {
++  return { id: row.id, bookingId: row.booking_id, amountPence: row.amount_pence, reason: row.reason, createdAt: row.created_at };
++}
++
++export function register(router: Router): void {
++  router.post('/bookings/:id/refunds', async ({ req, res, params, db }) => {
++    const booking = db.prepare('SELECT id FROM bookings WHERE id = ?').get(params.id) as { id: string } | undefined;
++    if (!booking) return sendProblem(res, 404, 'Booking not found');
++
++    const body = await readBody(req, { amountPence: 'int', reason: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++    const { amountPence, reason } = body.value;
++    if (amountPence <= 0) return sendProblem(res, 400, 'Invalid request body', 'amountPence must be greater than 0');
++
++    const { paidPence } = db
++      .prepare('SELECT COALESCE(SUM(amount_pence), 0) AS paidPence FROM payments WHERE booking_id = ?')
++      .get(booking.id) as { paidPence: number };
++    const { refundedPence } = db
++      .prepare('SELECT COALESCE(SUM(amount_pence), 0) AS refundedPence FROM refunds WHERE booking_id = ?')
++      .get(booking.id) as { refundedPence: number };
++    const refundablePence = paidPence - refundedPence;
++    if (amountPence > refundablePence) {
++      return sendProblem(res, 409, 'Refund exceeds amount paid', `Only ${formatPounds(refundablePence)} can still be refunded on this booking`);
++    }
++
++    const row: RefundRow = { id: newId('ref'), booking_id: booking.id, amount_pence: amountPence, reason, created_at: new Date().toISOString() };
++    db.prepare('INSERT INTO refunds (id, booking_id, amount_pence, reason, created_at) VALUES (?, ?, ?, ?, ?)').run(
++      row.id,
++      row.booking_id,
++      row.amount_pence,
++      row.reason,
++      row.created_at,
++    );
++
++    const remainingRefundablePence = refundablePence - amountPence;
++    log.info('refund.recorded', { refundId: row.id, bookingId: booking.id, amountPence, remainingRefundablePence });
++    sendJson(res, 201, { ...toRefund(row), remainingRefundablePence });
++  });
++
++  router.get('/bookings/:id/refunds', ({ res, params, db }) => {
++    const booking = db.prepare('SELECT id FROM bookings WHERE id = ?').get(params.id);
++    if (!booking) return sendProblem(res, 404, 'Booking not found');
++
++    const rows = db.prepare('SELECT * FROM refunds WHERE booking_id = ? ORDER BY created_at, id').all(params.id) as RefundRow[];
++    const { paidPence } = db
++      .prepare('SELECT COALESCE(SUM(amount_pence), 0) AS paidPence FROM payments WHERE booking_id = ?')
++      .get(params.id) as { paidPence: number };
++    const refundedPence = rows.reduce((sum, row) => sum + row.amount_pence, 0);
++    sendJson(res, 200, { refunds: rows.map(toRefund), refundedPence, remainingRefundablePence: paidPence - refundedPence });
++  });
++}
+diff --git a/test/refunds.test.ts b/test/refunds.test.ts
+new file mode 100644
+index 0000000..d23a476
+--- /dev/null
++++ b/test/refunds.test.ts
+@@ -0,0 +1,66 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, startTestServer, type TestServer } from './helpers.ts';
++
++describe('refunds', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  test('several partial refunds are recorded and the remaining amount is returned', async () => {
++    const { booking } = await createBooking(server.baseUrl, { pricePence: 800 });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/payments`, { amountPence: 800, method: 'card' });
++
++    const first = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 400, reason: 'Session cut short' });
++    assert.equal(first.status, 201);
++    assert.match(first.body.id, /^ref_[0-9a-z]{12}$/);
++    assert.equal(first.body.reason, 'Session cut short');
++    assert.equal(first.body.remainingRefundablePence, 400);
++
++    const second = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 400, reason: 'Goodwill' });
++    assert.equal(second.status, 201);
++    assert.equal(second.body.remainingRefundablePence, 0);
++
++    const list = await api(server.baseUrl, 'GET', `/bookings/${booking.id}/refunds`);
++    assert.equal(list.status, 200);
++    assert.equal(list.body.refunds.length, 2);
++    assert.equal(list.body.refundedPence, 800);
++    assert.equal(list.body.remainingRefundablePence, 0);
++  });
++
++  test('a refund cannot exceed what was paid, across refunds', async () => {
++    const { booking } = await createBooking(server.baseUrl, { pricePence: 800 });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/payments`, { amountPence: 500, method: 'cash' });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 300, reason: 'Partial' });
++
++    const over = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 201, reason: 'Too much' });
++    assert.equal(over.status, 409);
++    assert.equal(over.body.title, 'Refund exceeds amount paid');
++
++    const exact = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 200, reason: 'Rest' });
++    assert.equal(exact.status, 201);
++  });
++
++  test('an unpaid booking cannot be refunded', async () => {
++    const { booking } = await createBooking(server.baseUrl);
++    const res = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 100, reason: 'Nothing paid' });
++    assert.equal(res.status, 409);
++  });
++
++  test('rejects invalid bodies and unknown bookings with problem+json', async () => {
++    const { booking } = await createBooking(server.baseUrl);
++    const noReason = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 100 });
++    assert.equal(noReason.status, 400);
++    assert.equal(noReason.body.status, 400);
++    const zero = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 0, reason: 'x' });
++    assert.equal(zero.status, 400);
++    const pounds = await api(server.baseUrl, 'POST', `/bookings/${booking.id}/refunds`, { amountPence: 1.5, reason: 'x' });
++    assert.equal(pounds.status, 400);
++    const missing = await api(server.baseUrl, 'POST', '/bookings/bkg_missing/refunds', { amountPence: 100, reason: 'x' });
++    assert.equal(missing.status, 404);
++    const missingList = await api(server.baseUrl, 'GET', '/bookings/bkg_missing/refunds');
++    assert.equal(missingList.status, 404);
++  });
++});
