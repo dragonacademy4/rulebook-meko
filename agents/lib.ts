@@ -121,12 +121,14 @@ async function runCodex(run: AgentRun, proxy: Proxy | null): Promise<Omit<AgentO
 // Wraps a command in bubblewrap when the run asks for a sandbox. The whole filesystem stays
 // visible read-write (the agents need their CLIs, auth and node), except:
 //   /tmp                     -> empty, plus only this run's workspace and its MCP config
-//   ~/cloud-work             -> empty (hides this repo, its standards and every past result)
+//   this repo (ROOT)         -> empty, except memory/ read-only (hides standards and every past result)
+//   ~/cloud-work             -> empty when it exists (the build machine's projects folder)
 //   ~/.claude/projects       -> this run's own folder (Claude session transcripts, for --resume)
 //   ~/.codex/sessions        -> this run's own folder (Codex session files, for resume)
 // Network is shared, so the agent still reaches its model API and the local Meko proxy.
 function wrap(cmd: string, argv: string[], run: AgentRun, extraFiles: string[]): [string, string[]] {
   if (!run.sandbox) return [cmd, argv];
+  if (process.platform !== 'linux') throw new Error('The agent sandbox needs Linux with bubblewrap (apt install bubblewrap). Agent runs are not supported on this platform.');
   const home = homedir();
   const claudeProjects = join(run.sandbox.stateDir, 'claude-projects');
   const codexSessions = join(run.sandbox.stateDir, 'codex-sessions');
@@ -134,7 +136,11 @@ function wrap(cmd: string, argv: string[], run: AgentRun, extraFiles: string[]):
   mkdirSync(codexSessions, { recursive: true });
   const b = ['--die-with-parent', '--bind', '/', '/', '--dev', '/dev', '--proc', '/proc',
     '--tmpfs', '/tmp', '--bind', run.dir, run.dir,
-    '--tmpfs', join(home, 'cloud-work'),
+    // Hide this repo wherever it is cloned (standards, results, demo output), plus ~/cloud-work on
+    // the build machine. memory/ comes back read-only for the offline stdio memory server.
+    ...(existsSync(join(home, 'cloud-work')) ? ['--tmpfs', join(home, 'cloud-work')] : []),
+    ...(ROOT.startsWith(join(home, 'cloud-work') + '/') ? [] : ['--tmpfs', ROOT]),
+    '--ro-bind', join(ROOT, 'memory'), join(ROOT, 'memory'),
     '--bind', claudeProjects, join(home, '.claude', 'projects'),
     '--bind', codexSessions, join(home, '.codex', 'sessions')];
   for (const f of extraFiles) b.push('--ro-bind', f, f);

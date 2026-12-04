@@ -1,6 +1,6 @@
 # Standards: the datapack source
 
-Everything an agent must know about how this project is built, in one place. `bin/datapack build` turns these files into the shared memory datapack (one entry per rule or decision). Each rule with a `check:` field has an automatic check in `checks/`, so we can measure whether agents follow it.
+Everything an agent must know about how this project is built, in one place. `memory/meko-datapack.ts` loads these files into a Meko datapack: one knowledge-base document per rule or decision, plus an overview, and in layout v2 one short memory each. `bin/datapack build` writes the same entries to `.rulebook/datapack.json` for the offline stand-in. Each rule with a `check:` field has an automatic check in `checks/`, so we can measure whether agents follow it.
 
 | ID | Rule | Check |
 |---|---|---|

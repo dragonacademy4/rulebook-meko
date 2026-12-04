@@ -1,0 +1,308 @@
+diff --git a/migrations/0003_promo_codes.sql b/migrations/0003_promo_codes.sql
+new file mode 100644
+index 0000000..14921d0
+--- /dev/null
++++ b/migrations/0003_promo_codes.sql
+@@ -0,0 +1,13 @@
++CREATE TABLE promo_codes (
++  id TEXT PRIMARY KEY,
++  code TEXT NOT NULL UNIQUE,
++  percent_off INTEGER,
++  amount_off_pence INTEGER,
++  expires_at TEXT NOT NULL,
++  max_uses INTEGER NOT NULL,
++  created_at TEXT NOT NULL,
++  CHECK ((percent_off IS NOT NULL) != (amount_off_pence IS NOT NULL))
++);
++ALTER TABLE bookings ADD COLUMN promo_code_id TEXT REFERENCES promo_codes(id);
++ALTER TABLE bookings ADD COLUMN discount_pence INTEGER NOT NULL DEFAULT 0;
++CREATE INDEX idx_bookings_promo_code_id ON bookings(promo_code_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..311c5f0 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   prm  promo codes
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/bookings.ts b/src/routes/bookings.ts
+index a58cf8b..262c0ce 100644
+--- a/src/routes/bookings.ts
++++ b/src/routes/bookings.ts
+@@ -1,3 +1,6 @@
++import { formatUkDate } from '../lib/dates.ts';
++import { applyPercent } from '../lib/money.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
+@@ -12,6 +15,8 @@ type BookingRow = {
+   status: string;
+   price_pence: number;
+   created_at: string;
++  promo_code: string | null;
++  discount_pence: number;
+ };
+ 
+ function toBooking(row: BookingRow) {
+@@ -21,13 +26,15 @@ function toBooking(row: BookingRow) {
+     childId: row.child_id,
+     status: row.status,
+     pricePence: row.price_pence,
++    discountPence: row.discount_pence,
++    promoCode: row.promo_code,
+     createdAt: row.created_at,
+   };
+ }
+ 
+ export function register(router: Router): void {
+   router.post('/bookings', async ({ req, res, db }) => {
+-    const body = await readBody(req, { sessionId: 'string', childId: 'string' });
++    const body = await readBody(req, { sessionId: 'string', childId: 'string', promoCode: 'string?' });
+     if (!body.ok) return sendError(res, 400, 'invalid_body', body.errors.join('; '));
+     const { sessionId, childId } = body.value;
+ 
+@@ -50,29 +57,56 @@ export function register(router: Router): void {
+       .get(sessionId) as { booked: number };
+     if (booked >= session.capacity) return sendError(res, 409, 'session_full', 'Session is full');
+ 
+-    const row: BookingRow = {
+-      id: newId('bkg'),
+-      session_id: sessionId,
+-      child_id: childId,
+-      status: 'confirmed',
+-      price_pence: session.price_pence,
+-      created_at: new Date().toISOString(),
+-    };
+-    db.prepare('INSERT INTO bookings (id, session_id, child_id, status, price_pence, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+-      row.id,
+-      row.session_id,
+-      row.child_id,
+-      row.status,
+-      row.price_pence,
+-      row.created_at,
+-    );
++    db.exec('BEGIN IMMEDIATE');
++    let row: BookingRow;
++    let promoId: string | null = null;
++    try {
++      let promoCode: string | null = null;
++      let discount = 0;
++      if (body.value.promoCode !== undefined) {
++        const code = body.value.promoCode.trim().toUpperCase();
++        const promo = db.prepare(`SELECT p.*, (SELECT COUNT(*) FROM bookings b WHERE b.promo_code_id = p.id) AS uses_count
++          FROM promo_codes p WHERE p.code = ?`).get(code) as {
++            id: string; code: string; percent_off: number | null; amount_off_pence: number | null;
++            expires_at: string; max_uses: number; uses_count: number;
++          } | undefined;
++        if (!promo) {
++          db.exec('ROLLBACK');
++          return sendProblem(res, 404, 'Promo code not found', `No promo code matches "${code}".`);
++        }
++        if (Date.now() >= Date.parse(promo.expires_at)) {
++          db.exec('ROLLBACK');
++          return sendProblem(res, 409, 'Promo code has expired', `${code} expired on ${formatUkDate(promo.expires_at)}.`);
++        }
++        if (promo.uses_count >= promo.max_uses) {
++          db.exec('ROLLBACK');
++          return sendProblem(res, 409, 'Promo code has been used up', `${code} has already been used ${promo.uses_count} times.`);
++        }
++        promoId = promo.id;
++        promoCode = promo.code;
++        discount = Math.min(session.price_pence, promo.percent_off !== null
++          ? applyPercent(session.price_pence, promo.percent_off) : promo.amount_off_pence!);
++      }
++      const pricePence = session.price_pence - discount;
++      row = {
++        id: newId('bkg'), session_id: sessionId, child_id: childId,
++        status: pricePence === 0 ? 'paid' : 'confirmed', price_pence: pricePence,
++        discount_pence: discount, promo_code: promoCode, created_at: new Date().toISOString(),
++      };
++      db.prepare('INSERT INTO bookings (id, session_id, child_id, status, price_pence, created_at, promo_code_id, discount_pence) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
++        .run(row.id, row.session_id, row.child_id, row.status, row.price_pence, row.created_at, promoId, row.discount_pence);
++      db.exec('COMMIT');
++    } catch (error) {
++      db.exec('ROLLBACK');
++      throw error;
++    }
+ 
+-    log.info('booking.created', { bookingId: row.id, sessionId, childId, pricePence: row.price_pence });
++    log.info('booking.created', { bookingId: row.id, sessionId, childId, pricePence: row.price_pence, promoCodeId: promoId, discountPence: row.discount_pence });
+     sendJson(res, 201, toBooking(row));
+   });
+ 
+   router.get('/bookings/:id', ({ res, params, db }) => {
+-    const row = db.prepare('SELECT * FROM bookings WHERE id = ?').get(params.id) as BookingRow | undefined;
++    const row = db.prepare('SELECT bookings.*, promo_codes.code AS promo_code FROM bookings LEFT JOIN promo_codes ON promo_codes.id = bookings.promo_code_id WHERE bookings.id = ?').get(params.id) as BookingRow | undefined;
+     if (!row) return sendError(res, 404, 'booking_not_found', 'Booking not found');
+ 
+     const { paidPence } = db
+@@ -87,7 +121,7 @@ export function register(router: Router): void {
+ 
+     const rows = db
+       .prepare(
+-        'SELECT bookings.* FROM bookings JOIN children ON children.id = bookings.child_id WHERE children.parent_id = ? ORDER BY bookings.created_at, bookings.id',
++        'SELECT bookings.*, promo_codes.code AS promo_code FROM bookings JOIN children ON children.id = bookings.child_id LEFT JOIN promo_codes ON promo_codes.id = bookings.promo_code_id WHERE children.parent_id = ? ORDER BY bookings.created_at, bookings.id',
+       )
+       .all(params.id) as BookingRow[];
+     sendJson(res, 200, { bookings: rows.map(toBooking) });
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..5e08250 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -2,6 +2,7 @@ import type { Router } from '../lib/router.ts';
+ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
++import { register as registerPromoCodes } from './promo-codes.ts';
+ import { register as registerPayments } from './payments.ts';
+ import { register as registerSessions } from './sessions.ts';
+ 
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerPromoCodes(router);
+ }
+diff --git a/src/routes/promo-codes.ts b/src/routes/promo-codes.ts
+new file mode 100644
+index 0000000..b97df2a
+--- /dev/null
++++ b/src/routes/promo-codes.ts
+@@ -0,0 +1,47 @@
++import { sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { isIsoInstant, readBody } from '../lib/validate.ts';
++
++type PromoRow = {
++  id: string; code: string; percent_off: number | null; amount_off_pence: number | null;
++  expires_at: string; max_uses: number; created_at: string; uses_count: number;
++};
++
++function toPromo(row: PromoRow) {
++  return { id: row.id, code: row.code, percentOff: row.percent_off, amountOffPence: row.amount_off_pence,
++    expiresAt: row.expires_at, maxUses: row.max_uses, usesCount: row.uses_count, createdAt: row.created_at };
++}
++
++export function register(router: Router): void {
++  router.get('/promo-codes', ({ res, db }) => {
++    const rows = db.prepare(`SELECT p.*, (SELECT COUNT(*) FROM bookings b WHERE b.promo_code_id = p.id) AS uses_count
++      FROM promo_codes p ORDER BY p.created_at, p.id`).all() as PromoRow[];
++    sendJson(res, 200, { promoCodes: rows.map(toPromo) });
++  });
++
++  router.post('/promo-codes', async ({ req, res, db }) => {
++    const body = await readBody(req, { code: 'string', percentOff: 'int?', amountOffPence: 'int?', expiresAt: 'string', maxUses: 'int' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++    const { percentOff, amountOffPence, expiresAt, maxUses } = body.value;
++    const code = body.value.code.trim().toUpperCase();
++    const invalid = (detail: string) => sendProblem(res, 400, 'Invalid request body', detail);
++    if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return invalid('code must be 3–32 letters, digits, hyphens or underscores');
++    if ((percentOff === undefined) === (amountOffPence === undefined)) return invalid('exactly one of percentOff or amountOffPence is required');
++    if (percentOff !== undefined && (percentOff < 1 || percentOff > 100)) return invalid('percentOff must be between 1 and 100');
++    if (amountOffPence !== undefined && amountOffPence < 1) return invalid('amountOffPence must be greater than 0');
++    if (maxUses < 1) return invalid('maxUses must be greater than 0');
++    if (!isIsoInstant(expiresAt) || Date.parse(expiresAt) <= Date.now()) return invalid('expiresAt must be a future ISO 8601 instant');
++    if (db.prepare('SELECT id FROM promo_codes WHERE code = ?').get(code)) {
++      return sendProblem(res, 409, 'Promo code already exists', `${code} is already in use.`);
++    }
++    const row: PromoRow = { id: newId('prm'), code, percent_off: percentOff ?? null, amount_off_pence: amountOffPence ?? null,
++      expires_at: expiresAt, max_uses: maxUses, created_at: new Date().toISOString(), uses_count: 0 };
++    db.prepare('INSERT INTO promo_codes (id, code, percent_off, amount_off_pence, expires_at, max_uses, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
++      .run(row.id, row.code, row.percent_off, row.amount_off_pence, row.expires_at, row.max_uses, row.created_at);
++    log.info('promo_code.created', { promoCodeId: row.id });
++    sendJson(res, 201, toPromo(row));
++  });
++}
+diff --git a/test/promo-codes.test.ts b/test/promo-codes.test.ts
+new file mode 100644
+index 0000000..a877b39
+--- /dev/null
++++ b/test/promo-codes.test.ts
+@@ -0,0 +1,65 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { api, createChild, createParent, createSession, startTestServer } from './helpers.ts';
++
++const future = '2099-03-31T23:59:59Z';
++
++test('promo creation, validation and listing', async (t) => {
++  const server = await startTestServer();
++  t.after(() => server.close());
++  const post = (body: object) => api(server.baseUrl, 'POST', '/promo-codes', body);
++  const base = { code: ' spring10 ', percentOff: 15, expiresAt: future, maxUses: 1 };
++  const first = await post(base);
++  assert.equal(first.status, 201);
++  assert.deepEqual([first.body.code, first.body.percentOff, first.body.amountOffPence, first.body.usesCount], ['SPRING10', 15, null, 0]);
++  assert.equal((await post({ ...base, code: 'fixed', percentOff: undefined, amountOffPence: 200 })).status, 201);
++  for (const patch of [{ percentOff: undefined }, { amountOffPence: 1 }, { percentOff: 0 }, { percentOff: 101 },
++    { expiresAt: '2000-01-01T00:00:00Z' }, { maxUses: 0 }, { code: 'x' }]) {
++    const result = await post({ ...base, ...patch });
++    assert.equal(result.status, 400);
++    assert.equal(result.body.title, 'Invalid request body');
++  }
++  const duplicate = await post({ ...base, code: 'spring10' });
++  assert.equal(duplicate.status, 409);
++  assert.equal(duplicate.body.title, 'Promo code already exists');
++  const list = await api(server.baseUrl, 'GET', '/promo-codes');
++  assert.equal(list.body.promoCodes.length, 2);
++});
++
++test('booking discounts, usage limits and refused codes', async (t) => {
++  const server = await startTestServer();
++  t.after(() => server.close());
++  const post = (path: string, body: object) => api(server.baseUrl, 'POST', path, body);
++  await post('/promo-codes', { code: 'SAVE', percentOff: 15, expiresAt: future, maxUses: 1 });
++  await post('/promo-codes', { code: 'FREE', amountOffPence: 2000, expiresAt: future, maxUses: 2 });
++  await post('/promo-codes', { code: 'OLD', percentOff: 10, expiresAt: future, maxUses: 1 });
++  server.db.prepare('UPDATE promo_codes SET expires_at = ? WHERE code = ?').run('2026-03-31T12:00:00Z', 'OLD');
++  const session = await createSession(server.baseUrl, { pricePence: 1050 });
++  const parent = await createParent(server.baseUrl);
++  const child = await createChild(server.baseUrl, parent.id);
++  const booking = (childId: string, promoCode?: string) => post('/bookings', { sessionId: session.id, childId, promoCode });
++  for (const [code, status, title, detail] of [
++    ['MISSING', 404, 'Promo code not found', 'No promo code matches "MISSING".'],
++    ['OLD', 409, 'Promo code has expired', 'OLD expired on 31/03/2026.'],
++  ] as const) {
++    const result = await booking(child.id, code);
++    assert.deepEqual([result.status, result.body.title, result.body.detail], [status, title, detail]);
++  }
++  assert.equal((server.db.prepare('SELECT COUNT(*) AS n FROM bookings').get() as { n: number }).n, 0);
++  const saved = await booking(child.id, ' save ');
++  assert.deepEqual([saved.status, saved.body.pricePence, saved.body.discountPence, saved.body.promoCode], [201, 892, 158, 'SAVE']);
++  const sibling = await createChild(server.baseUrl, parent.id);
++  const used = await booking(sibling.id, 'SAVE');
++  assert.deepEqual([used.status, used.body.title, used.body.detail], [409, 'Promo code has been used up', 'SAVE has already been used 1 times.']);
++  const free = await booking(sibling.id, 'FREE');
++  assert.deepEqual([free.body.pricePence, free.body.discountPence, free.body.status], [0, 1050, 'paid']);
++  const third = await createChild(server.baseUrl, parent.id);
++  const plain = await booking(third.id);
++  assert.deepEqual([plain.body.discountPence, plain.body.promoCode], [0, null]);
++  const detail = await api(server.baseUrl, 'GET', `/bookings/${saved.body.id}`);
++  assert.deepEqual([detail.body.discountPence, detail.body.promoCode], [158, 'SAVE']);
++  const bookings = await api(server.baseUrl, 'GET', `/parents/${parent.id}/bookings`);
++  assert.equal(bookings.body.bookings.find((b: any) => b.id === saved.body.id).promoCode, 'SAVE');
++  const list = await api(server.baseUrl, 'GET', '/promo-codes');
++  assert.equal(list.body.promoCodes.find((p: any) => p.code === 'SAVE').usesCount, 1);
++});

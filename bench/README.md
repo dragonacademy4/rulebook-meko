@@ -35,7 +35,8 @@ node --no-warnings bench/rescore.ts <id>     # re-score saved patches with the c
 | `meko-2026-12-04g` | none, file, memory | v1 | 221a00a | Repeat 3. The only uncommitted file at start was `demo/README.md` (documentation). |
 | `meko-2026-12-04f` | memory | v2 | 221a00a | v2 repeat 2. Same note as g. |
 | `meko-2026-12-04h` | memory | v2 | 221a00a | v2 repeat 3. Same note as g. |
-| `drift-2026-12-04i`, `drift-2026-12-04j` | file-drift, memory-learned | v2 | 221a00a | The drift experiment (below). |
+| `drift-2026-12-04i` | file-drift, memory-learned | v2 | 221a00a | Drift experiment, repeat 1. Uncommitted at start: documentation and `bench/report.ts` only (`git diff 221a00a cf0fe95` shows that `bench/run.ts` and `agents/lib.ts` were unchanged). |
+| `drift-2026-12-04j` | file-drift, memory-learned | v2 | cf0fe95 | Drift experiment, repeat 2. Clean tree. |
 
 `results/final/REPORT.md` pools c, e and g (v1 design) with d, f and h (v2 memory): 192 runs, 24 per agent per condition. `results/drift-final/REPORT.md` pools i and j.
 

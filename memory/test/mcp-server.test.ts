@@ -103,10 +103,10 @@ test('MCP server speaks JSON-RPC over stdio end to end', async () => {
   }
 });
 
-test('meko backend loads the stub and reports it as a tool error', async () => {
+test('meko backend without a datapack id reports a clear tool error', async () => {
   const child = spawn(process.execPath, ['--no-warnings', 'memory/mcp-server.ts'], {
     cwd: repoRoot,
-    env: { ...process.env, RULEBOOK_MEMORY_BACKEND: 'meko', RULEBOOK_MEMORY_LOG: '' },
+    env: { ...process.env, RULEBOOK_MEMORY_BACKEND: 'meko', RULEBOOK_MEMORY_LOG: '', MEKO_DATAPACK_ID: '' },
   });
   let out = '';
   child.stdout.on('data', (d) => (out += d));
@@ -114,5 +114,5 @@ test('meko backend loads the stub and reports it as a tool error', async () => {
   await new Promise((r) => child.once('exit', r));
   const res = JSON.parse(out.trim());
   assert.equal(res.result.isError, true);
-  assert.match(res.result.content[0].text, /Meko backend not configured yet/);
+  assert.match(res.result.content[0].text, /MEKO_DATAPACK_ID/);
 });

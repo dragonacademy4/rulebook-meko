@@ -3,7 +3,7 @@
 <desc id="d">Claude Code, No standards: 5.29 violations per task over 24 runs. Claude Code, Standards file in repo: 0.21 violations per task over 24 runs. Claude Code, Shared Meko memory (v1): 2.50 violations per task over 24 runs. Claude Code, Shared Meko memory (v2): 0.46 violations per task over 24 runs. Codex CLI, No standards: 5.54 violations per task over 24 runs. Codex CLI, Standards file in repo: 0.08 violations per task over 24 runs. Codex CLI, Shared Meko memory (v1): 0.67 violations per task over 24 runs. Codex CLI, Shared Meko memory (v2): 0.08 violations per task over 24 runs.</desc>
 <style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500}}</style>
 <rect width="760" height="440" fill="var(--surface-1)"/>
-<text x="56" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>
+<text x="56" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">Fixed rules: violations per task, first attempt</text>
 <text x="56" y="52" font-size="13" fill="var(--text-secondary)">Average of 24 runs per bar · counted by checks/ · lower is better</text>
 <rect x="56" y="70" width="12" height="12" rx="3" fill="var(--series-2)"/><text x="74" y="80" font-size="12.5" fill="var(--text-secondary)">No standards</text>
 <rect x="171.2" y="70" width="12" height="12" rx="3" fill="var(--series-3)"/><text x="189.2" y="80" font-size="12.5" fill="var(--text-secondary)">Standards file in repo</text>

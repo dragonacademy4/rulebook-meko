@@ -116,4 +116,4 @@ Token counts come from each CLI's own usage report (Claude Code `--output-format
 | T8 Attendance register | codex | memory-learned | 0 | 0 | 0 | pass | 11 | 75 |
 | T8 Attendance register | codex | memory-learned | 0 | 0 | 0 | pass | 14 | 91 |
 
-Definitions: *violations* are counted by `checks/` against the untouched app as baseline (failing tests count as one R06 violation). *Rework turns* are follow-up prompts that fed the check output back to the same agent session. *Rules restated* counts the distinct rules named in those prompts, i.e. how often a person would have had to repeat a standard. Raw per-run JSON, patches and agent logs are in this folder.
+Raw data: bench/results/drift-2026-12-04i/, bench/results/drift-2026-12-04j/ (per-run JSON, a patch after every turn, agent logs, Meko call logs). Definitions: *violations* are counted by `checks/` against the untouched app as baseline (failing tests count as one R06 violation). *Rework turns* are follow-up prompts that fed the check output back to the same agent session. *Rules restated* counts the distinct rules named in those prompts, i.e. how often a person would have had to repeat a standard.

@@ -14,6 +14,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
 const outArg = outIdx >= 0 ? argv.splice(outIdx, 2)[1] : null;
+const titleIdx = argv.indexOf('--title');
+const chartTitle = titleIdx >= 0 ? argv.splice(titleIdx, 2)[1] : 'Rule violations per task, first attempt';
 const runIds = argv.length ? argv : [latestRun()];
 const runId = runIds.join(' + ');
 const metas = runIds.map((id) => JSON.parse(readFileSync(join(ROOT, 'bench', 'results', id, 'meta.json'), 'utf8')));
@@ -112,8 +114,9 @@ for (const r of [...results].sort((a, b) => a.task.localeCompare(b.task) || a.ag
   const rules = Object.entries(r.firstPass.counts).filter(([, n]) => n > 0).map(([k, n]) => `${k}×${n}`).join(' ');
   md.push(`| ${r.task} ${r.title} | ${r.agent} | ${r.condition} | ${r.firstPass.total}${rules ? ` (${rules})` : ''} | ${r.reworkTurns} | ${r.final.total} | ${r.final.testsPassed ? 'pass' : 'FAIL'} | ${r.memoryCalls.length} | ${r.seconds} |`);
 }
-md.push('', 'Definitions: *violations* are counted by `checks/` against the untouched app as baseline (failing tests count as one R06 violation). ' +
-  '*Rework turns* are follow-up prompts that fed the check output back to the same agent session. *Rules restated* counts the distinct rules named in those prompts, i.e. how often a person would have had to repeat a standard. Raw per-run JSON, patches and agent logs are in this folder.');
+md.push('', `Raw data: ${runIds.map((id) => `bench/results/${id}/`).join(', ')} (per-run JSON, a patch after every turn, agent logs, Meko call logs). ` +
+  'Definitions: *violations* are counted by `checks/` against the untouched app as baseline (failing tests count as one R06 violation). ' +
+  '*Rework turns* are follow-up prompts that fed the check output back to the same agent session. *Rules restated* counts the distinct rules named in those prompts, i.e. how often a person would have had to repeat a standard.');
 writeFileSync(join(dir, 'REPORT.md'), md.join('\n') + '\n');
 writeFileSync(join(dir, 'chart.svg'), chart());
 console.log(md.join('\n'));
@@ -140,7 +143,7 @@ function chart(): string {
   out.push(`<desc id="d">${per.map((g) => `${agentLabel[g.agent] ?? g.agent}, ${label[g.condition]}: ${(g.s.firstPass / g.s.runs).toFixed(2)} violations per task over ${g.s.runs} runs`).join('. ')}.</desc>`);
   out.push(`<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500}}</style>`);
   out.push(`<rect width="${W}" height="${H}" fill="var(--surface-1)"/>`);
-  out.push(`<text x="${left}" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>`);
+  out.push(`<text x="${left}" y="30" font-size="18" font-weight="600" fill="var(--text-primary)">${chartTitle}</text>`);
   out.push(`<text x="${left}" y="52" font-size="13" fill="var(--text-secondary)">Average of ${runsPerBar.join('–')} runs per bar · counted by checks/ · lower is better</text>`);
   // legend: left-aligned row under the subtitle
   let lx = left;

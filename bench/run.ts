@@ -174,8 +174,9 @@ function outsidePaths(name: string, dir: string, turns: number): string[] {
   for (let i = 0; i < turns; i++) {
     const f = join(outDir, `${name}.turn${i}.log`);
     if (!existsSync(f)) continue;
-    for (const m of readFileSync(f, 'utf8').matchAll(/(\/tmp\/[A-Za-z0-9._\/-]+|\/home\/dylan\/cloud-work[A-Za-z0-9._\/-]*)/g)) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/(\/tmp\/[A-Za-z0-9._\/-]+|\/home\/[A-Za-z0-9._-]+\/cloud-work[A-Za-z0-9._\/-]*|\/[A-Za-z0-9._\/-]+)/g)) {
       const p = m[1];
+      if (!p.startsWith('/tmp/') && !p.includes('/cloud-work') && !p.startsWith(ROOT)) continue;
       if (p.startsWith(dir) || p.startsWith('/tmp/claude-') || /^\/tmp\/(tsx|node-compile-cache|v8-compile-cache)/.test(p)) continue;
       found.add(p);
     }

@@ -43,7 +43,7 @@ export class MekoClient {
       authorization: `Bearer ${this.config.token}`,
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
-      'user-agent': 'rulebook/0.1 (+https://github.com/dylanpowell/rulebook)',
+      'user-agent': 'rulebook/0.1 (+https://github.com/dragonacademy4/rulebook-meko)',
     };
     if (this.sessionId) h['mcp-session-id'] = this.sessionId;
     return h;
