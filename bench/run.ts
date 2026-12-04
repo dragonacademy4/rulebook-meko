@@ -64,7 +64,8 @@ const meta = {
   datapackLayout: layout, claudeModel, codexModel: codexModel || 'codex default', concurrency, timeoutMin: timeoutMs / 60_000,
   versions: { claude: await version('claude'), codex: await version('codex'), node: process.version },
   gitCommit: (await sh('git', ['rev-parse', 'HEAD'], {}, ROOT)).stdout.trim() || null,
-  gitDirty: (await sh('git', ['status', '--porcelain'], {}, ROOT)).stdout.trim() !== '',
+  // Uncommitted code changes only; results and demo output are written during runs.
+  gitDirty: (await sh('git', ['status', '--porcelain', '--', '.', ':!bench/results', ':!demo/output'], {}, ROOT)).stdout.trim() !== '',
   codexDefaultModel: await codexDefaultModel(),
   meko: backend === 'meko' ? { url: new MekoClient().config.url, server: await new MekoClient().serverInfo() } : null,
 };
