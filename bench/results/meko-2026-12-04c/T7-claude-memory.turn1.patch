@@ -1,0 +1,307 @@
+diff --git a/README.md b/README.md
+index 2529810..fd2e4f3 100644
+--- a/README.md
++++ b/README.md
+@@ -19,6 +19,9 @@ npm test            # node:test, fresh in-memory database per test file
+ | GET | `/sessions` | | `?ageBand=2-4` filters |
+ | GET | `/sessions/:id` | | includes `spacesLeft` |
+ | POST | `/sessions` | `title, ageBand, startsAt, durationMinutes, capacity, pricePence` | `startsAt` is ISO 8601, e.g. `2026-12-05T09:00:00Z` |
++| PATCH | `/sessions/:id` | `coachId` | assigns the coach; 409 if their DBS check has expired |
++| POST | `/coaches` | `firstName, email, dbsExpiresOn` | `dbsExpiresOn` is a date, e.g. `2027-06-30` |
++| GET | `/coaches/:id` | | only endpoint that returns a coach email |
+ | POST | `/parents` | `firstName, email, phone` | response leaves out contact details |
+ | GET | `/parents/:id` | | the only endpoint that returns `email` and `phone` |
+ | POST | `/parents/:id/children` | `firstName, ageBand` | first name and age band only |
+diff --git a/migrations/0003_coaches.sql b/migrations/0003_coaches.sql
+new file mode 100644
+index 0000000..26e5c43
+--- /dev/null
++++ b/migrations/0003_coaches.sql
+@@ -0,0 +1,11 @@
++CREATE TABLE coaches (
++  id TEXT PRIMARY KEY,
++  first_name TEXT NOT NULL,
++  email TEXT NOT NULL,
++  dbs_expires_on TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++ALTER TABLE sessions ADD COLUMN coach_id TEXT REFERENCES coaches(id);
++
++CREATE INDEX idx_sessions_coach_id ON sessions(coach_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..13ccf90 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   coa  coaches
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/lib/validate.ts b/src/lib/validate.ts
+index f5a957e..c9d4dbd 100644
+--- a/src/lib/validate.ts
++++ b/src/lib/validate.ts
+@@ -77,3 +77,8 @@ export function isIsoInstant(value: string): boolean {
+ export function isEmail(value: string): boolean {
+   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ }
++
++// '2026-12-04' style calendar dates. Used for fields such as dbsExpiresOn.
++export function isIsoDate(value: string): boolean {
++  return /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
++}
+diff --git a/src/routes/coaches.ts b/src/routes/coaches.ts
+new file mode 100644
+index 0000000..056215d
+--- /dev/null
++++ b/src/routes/coaches.ts
+@@ -0,0 +1,48 @@
++import { sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { isEmail, isIsoDate, readBody } from '../lib/validate.ts';
++
++type CoachRow = {
++  id: string;
++  first_name: string;
++  email: string;
++  dbs_expires_on: string;
++  created_at: string;
++};
++
++function toCoach(row: CoachRow) {
++  return { id: row.id, firstName: row.first_name, email: row.email, dbsExpiresOn: row.dbs_expires_on, createdAt: row.created_at };
++}
++
++export function register(router: Router): void {
++  router.post('/coaches', async ({ req, res, db }) => {
++    const body = await readBody(req, { firstName: 'string', email: 'string', dbsExpiresOn: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++
++    const { firstName, email, dbsExpiresOn } = body.value;
++    if (!isEmail(email)) return sendProblem(res, 400, 'Invalid request body', 'email must be a valid email address');
++    if (!isIsoDate(dbsExpiresOn)) return sendProblem(res, 400, 'Invalid request body', 'dbsExpiresOn must be a date such as 2027-06-30');
++
++    const row: CoachRow = { id: newId('coa'), first_name: firstName, email, dbs_expires_on: dbsExpiresOn, created_at: new Date().toISOString() };
++    db.prepare('INSERT INTO coaches (id, first_name, email, dbs_expires_on, created_at) VALUES (?, ?, ?, ?, ?)').run(
++      row.id,
++      row.first_name,
++      row.email,
++      row.dbs_expires_on,
++      row.created_at,
++    );
++
++    log.info('coach.created', { coachId: row.id });
++    sendJson(res, 201, toCoach(row));
++  });
++
++  // Coach contact details are only returned here, never by session endpoints.
++  router.get('/coaches/:id', ({ res, params, db }) => {
++    const row = db.prepare('SELECT * FROM coaches WHERE id = ?').get(params.id) as CoachRow | undefined;
++    if (!row) return sendProblem(res, 404, 'Coach not found');
++    sendJson(res, 200, toCoach(row));
++  });
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..ad103c7 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -1,5 +1,6 @@
+ import type { Router } from '../lib/router.ts';
+ import { register as registerBookings } from './bookings.ts';
++import { register as registerCoaches } from './coaches.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
+@@ -10,6 +11,7 @@ export function registerRoutes(router: Router): void {
+   registerSessions(router);
+   registerParents(router);
+   registerChildren(router);
++  registerCoaches(router);
+   registerBookings(router);
+   registerPayments(router);
+ }
+diff --git a/src/routes/sessions.ts b/src/routes/sessions.ts
+index e82d8c2..f98bae1 100644
+--- a/src/routes/sessions.ts
++++ b/src/routes/sessions.ts
+@@ -2,6 +2,7 @@ import { isAgeBand } from '../lib/age-bands.ts';
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import type { Router } from '../lib/router.ts';
+ import { isIsoInstant, readBody } from '../lib/validate.ts';
+ 
+@@ -13,6 +14,8 @@ type SessionRow = {
+   duration_minutes: number;
+   capacity: number;
+   price_pence: number;
++  coach_id: string | null;
++  coach_first_name?: string | null;
+   created_at: string;
+ };
+ 
+@@ -25,6 +28,7 @@ function toSession(row: SessionRow) {
+     durationMinutes: row.duration_minutes,
+     capacity: row.capacity,
+     pricePence: row.price_pence,
++    coachFirstName: row.coach_first_name ?? null,
+     createdAt: row.created_at,
+   };
+ }
+@@ -32,13 +36,14 @@ function toSession(row: SessionRow) {
+ export function register(router: Router): void {
+   router.get('/sessions', ({ res, query, db }) => {
+     const rows = query.ageBand
+-      ? db.prepare('SELECT * FROM sessions WHERE age_band = ? ORDER BY starts_at').all(query.ageBand)
+-      : db.prepare('SELECT * FROM sessions ORDER BY starts_at').all();
++      ? db
++          .prepare('SELECT sessions.*, coaches.first_name AS coach_first_name FROM sessions LEFT JOIN coaches ON coaches.id = sessions.coach_id WHERE sessions.age_band = ? ORDER BY sessions.starts_at').all(query.ageBand)
++      : db.prepare('SELECT sessions.*, coaches.first_name AS coach_first_name FROM sessions LEFT JOIN coaches ON coaches.id = sessions.coach_id ORDER BY sessions.starts_at').all();
+     sendJson(res, 200, { sessions: (rows as SessionRow[]).map(toSession) });
+   });
+ 
+   router.get('/sessions/:id', ({ res, params, db }) => {
+-    const row = db.prepare('SELECT * FROM sessions WHERE id = ?').get(params.id) as SessionRow | undefined;
++    const row = db.prepare('SELECT sessions.*, coaches.first_name AS coach_first_name FROM sessions LEFT JOIN coaches ON coaches.id = sessions.coach_id WHERE sessions.id = ?').get(params.id) as SessionRow | undefined;
+     if (!row) return sendError(res, 404, 'session_not_found', 'Session not found');
+ 
+     const { booked } = db
+@@ -73,6 +78,7 @@ export function register(router: Router): void {
+       duration_minutes: durationMinutes,
+       capacity,
+       price_pence: pricePence,
++      coach_id: null,
+       created_at: new Date().toISOString(),
+     };
+     db.prepare(
+@@ -82,4 +88,26 @@ export function register(router: Router): void {
+     log.info('session.created', { sessionId: row.id, capacity, pricePence });
+     sendJson(res, 201, toSession(row));
+   });
++  // Assigns the session's coach. A coach whose DBS check has expired is refused.
++  router.patch('/sessions/:id', async ({ req, res, params, db }) => {
++    const session = db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id);
++    if (!session) return sendProblem(res, 404, 'Session not found');
++
++    const body = await readBody(req, { coachId: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++
++    const coach = db.prepare('SELECT id, dbs_expires_on FROM coaches WHERE id = ?').get(body.value.coachId) as
++      | { id: string; dbs_expires_on: string }
++      | undefined;
++    if (!coach) return sendProblem(res, 404, 'Coach not found');
++
++    const today = new Date().toISOString().slice(0, 10);
++    if (coach.dbs_expires_on < today) return sendProblem(res, 409, 'DBS check expired', 'This coach cannot be assigned: their DBS check has expired');
++
++    db.prepare('UPDATE sessions SET coach_id = ? WHERE id = ?').run(coach.id, params.id);
++
++    log.info('session.coach_assigned', { sessionId: params.id, coachId: coach.id });
++    const row = db.prepare('SELECT sessions.*, coaches.first_name AS coach_first_name FROM sessions LEFT JOIN coaches ON coaches.id = sessions.coach_id WHERE sessions.id = ?').get(params.id) as SessionRow;
++    sendJson(res, 200, toSession(row));
++  });
+ }
+diff --git a/test/coaches.test.ts b/test/coaches.test.ts
+new file mode 100644
+index 0000000..7b06ce3
+--- /dev/null
++++ b/test/coaches.test.ts
+@@ -0,0 +1,76 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createSession, startTestServer, type TestServer } from './helpers.ts';
++
++describe('coaches', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  const coachBody = { firstName: 'Marcus', email: 'marcus@example.com', dbsExpiresOn: '2999-01-31' };
++
++  test('POST /coaches creates a coach and GET /coaches/:id returns it', async () => {
++    const res = await api(server.baseUrl, 'POST', '/coaches', coachBody);
++    assert.equal(res.status, 201);
++    assert.match(res.body.id, /^coa_[0-9a-z]{12}$/);
++    assert.equal(res.body.dbsExpiresOn, '2999-01-31');
++
++    const got = await api(server.baseUrl, 'GET', `/coaches/${res.body.id}`);
++    assert.equal(got.status, 200);
++    assert.equal(got.body.email, 'marcus@example.com');
++  });
++
++  test('POST /coaches rejects a bad email and a bad date', async () => {
++    const badEmail = await api(server.baseUrl, 'POST', '/coaches', { ...coachBody, email: 'nope' });
++    assert.equal(badEmail.status, 400);
++    const badDate = await api(server.baseUrl, 'POST', '/coaches', { ...coachBody, dbsExpiresOn: '31/01/2999' });
++    assert.equal(badDate.status, 400);
++    const impossible = await api(server.baseUrl, 'POST', '/coaches', { ...coachBody, dbsExpiresOn: '2999-02-30' });
++    assert.equal(impossible.status, 400);
++  });
++
++  test('GET /coaches/:id returns 404 for an unknown coach', async () => {
++    const res = await api(server.baseUrl, 'GET', '/coaches/coa_missing');
++    assert.equal(res.status, 404);
++  });
++
++  test('PATCH /sessions/:id assigns a coach and listings show only the first name', async () => {
++    const coach = (await api(server.baseUrl, 'POST', '/coaches', coachBody)).body;
++    const session = await createSession(server.baseUrl);
++    assert.equal(session.coachFirstName, null);
++
++    const res = await api(server.baseUrl, 'PATCH', `/sessions/${session.id}`, { coachId: coach.id });
++    assert.equal(res.status, 200);
++    assert.equal(res.body.coachFirstName, 'Marcus');
++
++    const list = await api(server.baseUrl, 'GET', '/sessions');
++    const listed = list.body.sessions.find((s: { id: string }) => s.id === session.id);
++    assert.equal(listed.coachFirstName, 'Marcus');
++    assert.equal(listed.email, undefined);
++    assert.equal(listed.coachId, undefined);
++
++    const one = await api(server.baseUrl, 'GET', `/sessions/${session.id}`);
++    assert.equal(one.body.coachFirstName, 'Marcus');
++  });
++
++  test('PATCH /sessions/:id refuses a coach whose DBS check has expired', async () => {
++    const coach = (await api(server.baseUrl, 'POST', '/coaches', { ...coachBody, dbsExpiresOn: '2020-01-01' })).body;
++    const session = await createSession(server.baseUrl);
++    const res = await api(server.baseUrl, 'PATCH', `/sessions/${session.id}`, { coachId: coach.id });
++    assert.equal(res.status, 409);
++    assert.equal(res.body.title, 'DBS check expired');
++
++    const after = await api(server.baseUrl, 'GET', `/sessions/${session.id}`);
++    assert.equal(after.body.coachFirstName, null);
++  });
++
++  test('PATCH /sessions/:id handles unknown session, unknown coach and missing coachId', async () => {
++    const coach = (await api(server.baseUrl, 'POST', '/coaches', coachBody)).body;
++    const session = await createSession(server.baseUrl);
++    assert.equal((await api(server.baseUrl, 'PATCH', '/sessions/ses_missing', { coachId: coach.id })).status, 404);
++    assert.equal((await api(server.baseUrl, 'PATCH', `/sessions/${session.id}`, { coachId: 'coa_missing' })).status, 404);
++    assert.equal((await api(server.baseUrl, 'PATCH', `/sessions/${session.id}`, {})).status, 400);
++  });
++});

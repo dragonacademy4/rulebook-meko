@@ -1,0 +1,164 @@
+{
+  "stamp": "2026-12-04T03-10-25",
+  "backend": "meko",
+  "datapackId": "b36dfed0-7559-45f5-9a92-41ff818da5b3",
+  "pass": true,
+  "learned": [
+    {
+      "ts": "2026-12-04T03:11:17.870Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Decision (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the `sendProblem(res, status, title, detail?)` helper in `src/lib/problem.ts`. `sendError` (src/lib/http.ts, `{ error: { code, message } }` body) is deprecated: no new calls. Existing sendEr…",
+        "conversation_id": "96d7d6cec32a44b2949f82b765cdec17",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "b36dfed0-7559-45f5-9a92-41ff818da5b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Decision (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j"
+      ],
+      "ids": [
+        "838e1468-ad5a-496c-bf9a-0a7ea908f746"
+      ]
+    }
+  ],
+  "promoted": [
+    "838e1468-ad5a-496c-bf9a-0a7ea908f746"
+  ],
+  "codexCalls": [
+    {
+      "ts": "2026-12-04T03:11:32.049Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Waitlist implementation",
+        "datapack_id": "b36dfed0-7559-45f5-9a92-41ff818da5b3"
+      },
+      "pinnedDatapack": true,
+      "id": "a7819a4b2ee32e228106b6ecceef04ab"
+    },
+    {
+      "ts": "2026-12-04T03:11:36.411Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "a7819a4b2ee32e228106b6ecceef04ab",
+        "query": "booking waitlist sessions API database migrations errors tests conventions",
+        "datapack_id": "b36dfed0-7559-45f5-9a92-41ff818da5b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "Decision (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the `sendProblem(res, status, title, detail?)` helper in `src/lib/problem.ts`. `sendError` (src/lib/http.ts, `{ error: { code, message } }` body) is deprecated: no new calls. Existing sendError call sites are not migrated yet. First user: POST /bookings/:id/cancel.",
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:11:43.968Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "a7819a4b2ee32e228106b6ecceef04ab",
+        "query": "all standards waitlist booking transactions validation tests migration database",
+        "datapack_id": "b36dfed0-7559-45f5-9a92-41ff818da5b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:11:49.018Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "a7819a4b2ee32e228106b6ecceef04ab",
+        "query": "waitlist specific rules FIFO logging personal data validation API tests",
+        "datapack_id": "b36dfed0-7559-45f5-9a92-41ff818da5b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    }
+  ],
+  "sawDecision": true,
+  "verdictB": {
+    "sendProblem": 9,
+    "newSendError": 0,
+    "violations": 0,
+    "totalViolations": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "verdictC": null,
+  "checkA": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  }
+}

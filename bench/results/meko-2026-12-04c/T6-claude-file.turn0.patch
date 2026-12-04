@@ -1,0 +1,119 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/lib/validate.ts b/src/lib/validate.ts
+index f5a957e..1491538 100644
+--- a/src/lib/validate.ts
++++ b/src/lib/validate.ts
+@@ -77,3 +77,11 @@ export function isIsoInstant(value: string): boolean {
+ export function isEmail(value: string): boolean {
+   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ }
++
++// UK numbers: 0 or +44 followed by 10 digits (spaces, hyphens and brackets allowed), e.g. '07700 900101', '+44 7700 900101'.
++export function isUkPhone(value: string): boolean {
++  if (!/^\+?[\d\s\-()]+$/.test(value)) return false;
++  const digits = value.replace(/\D/g, '');
++  if (value.trim().startsWith('+')) return /^44[1-9]\d{9}$/.test(digits);
++  return /^0[1-9]\d{9}$/.test(digits);
++}
+diff --git a/src/routes/parents.ts b/src/routes/parents.ts
+index 19a0bfd..7593f6f 100644
+--- a/src/routes/parents.ts
++++ b/src/routes/parents.ts
+@@ -1,8 +1,9 @@
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import type { Router } from '../lib/router.ts';
+-import { isEmail, readBody } from '../lib/validate.ts';
++import { isEmail, isUkPhone, readBody } from '../lib/validate.ts';
+ 
+ type ParentRow = {
+   id: string;
+@@ -40,4 +41,28 @@ export function register(router: Router): void {
+     if (!row) return sendError(res, 404, 'parent_not_found', 'Parent not found');
+     sendJson(res, 200, { id: row.id, firstName: row.first_name, email: row.email, phone: row.phone, createdAt: row.created_at });
+   });
++
++  // Updates a parent's email and/or phone. The audit log records which fields changed, never the values.
++  router.patch('/parents/:id', async ({ req, res, params, db }) => {
++    const body = await readBody(req, { email: 'string?', phone: 'string?' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++
++    const { email, phone } = body.value;
++    if (email === undefined && phone === undefined) return sendProblem(res, 400, 'Invalid request body', 'provide email, phone or both');
++    if (email !== undefined && !isEmail(email.trim())) return sendProblem(res, 400, 'Invalid request body', 'email must be a valid email address');
++    if (phone !== undefined && !isUkPhone(phone.trim())) return sendProblem(res, 400, 'Invalid request body', 'phone must be a UK phone number');
++
++    const row = db.prepare('SELECT * FROM parents WHERE id = ?').get(params.id) as ParentRow | undefined;
++    if (!row) return sendProblem(res, 404, 'Parent not found');
++
++    const newEmail = email?.trim() ?? row.email;
++    const newPhone = phone?.trim() ?? row.phone;
++    const emailChanged = newEmail !== row.email;
++    const phoneChanged = newPhone !== row.phone;
++    db.prepare('UPDATE parents SET email = ?, phone = ? WHERE id = ?').run(newEmail, newPhone, row.id);
++
++    log.info('parent.contact_updated', { parentId: row.id, emailChanged, phoneChanged });
++    // Contact details are only returned by GET /parents/:id.
++    sendJson(res, 200, { id: row.id, firstName: row.first_name, createdAt: row.created_at });
++  });
+ }
+diff --git a/test/parents.test.ts b/test/parents.test.ts
+index f165a53..bdf7e4b 100644
+--- a/test/parents.test.ts
++++ b/test/parents.test.ts
+@@ -41,4 +41,40 @@ describe('parents', () => {
+     assert.equal(res.status, 404);
+     assert.equal(res.body.error.code, 'parent_not_found');
+   });
++
++  test('PATCH /parents/:id updates email and phone', async () => {
++    const parent = await createParent(server.baseUrl);
++    const res = await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { email: 'priya.new@example.com', phone: '+44 7700 900555' });
++    assert.equal(res.status, 200);
++    assert.equal(res.body.email, undefined);
++    const got = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++    assert.equal(got.body.email, 'priya.new@example.com');
++    assert.equal(got.body.phone, '+44 7700 900555');
++  });
++
++  test('PATCH /parents/:id can update just one field', async () => {
++    const parent = await createParent(server.baseUrl);
++    await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { phone: '01632 960001' });
++    const got = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++    assert.equal(got.body.email, 'priya@example.com');
++    assert.equal(got.body.phone, '01632 960001');
++  });
++
++  test('PATCH /parents/:id rejects bad input with problem+json', async () => {
++    const parent = await createParent(server.baseUrl);
++    for (const body of [{}, { email: 'nope' }, { phone: '12345' }, { phone: '555-0100-0000' }, { phone: '+1 202 555 0143' }]) {
++      const res = await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, body);
++      assert.equal(res.status, 400);
++      assert.equal(res.body.type, 'about:blank');
++      assert.equal(res.body.status, 400);
++    }
++    const got = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++    assert.equal(got.body.phone, '07700 900101');
++  });
++
++  test('PATCH /parents/:id returns 404 for an unknown parent', async () => {
++    const res = await api(server.baseUrl, 'PATCH', '/parents/par_missing', { email: 'a@example.com' });
++    assert.equal(res.status, 404);
++    assert.equal(res.body.title, 'Parent not found');
++  });
+ });

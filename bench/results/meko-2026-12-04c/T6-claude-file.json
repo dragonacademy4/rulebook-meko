@@ -1,0 +1,127 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "claude",
+  "condition": "file",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 1,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 39,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 78 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 27,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R03",
+            "check": "no-pii-logs",
+            "file": "src/routes/parents.ts",
+            "line": 64,
+            "message": "log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 1,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 89159,
+        "cacheWriteTokens": 24572,
+        "outputTokens": 3372,
+        "numTurns": 4
+      },
+      "costUsd": 0.14985579999999998
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R03] src/routes/parents.ts:64 log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03).\n\nThe rules involved:\n\n### R03 Never log personal data\n- No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.error` from `src/lib/log.ts`.\n- `event` is a dotted lower-case name: `booking.created`, `parent.contact_updated`.\n- `fields` may hold IDs, counts, amounts and status codes only. Never names, emails, phone numbers, addresses, dates of birth, notes or medical info. Log `parentId`, not the email.\n\n**Why:** UK GDPR. We look after children's data, and logs get copied to places with weaker access control.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 12,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 70721,
+        "cacheWriteTokens": 1729,
+        "outputTokens": 966,
+        "numTurns": 2
+      },
+      "costUsd": 0.18058799999999997
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 96,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:04:11.618Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Parent contact update",
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "id": "97c0580445da2e6b4350f95f8d88e484"
+    },
+    {
+      "ts": "2026-12-04T03:04:15.599Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "parent contact update endpoint validation email UK phone authentication authorization audit logging database transactions conventions",
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:22.719Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "API routes validation errors parent contact",
+        "limit": 10,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:22.905Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "audit trail database schema actor transaction personal data",
+        "limit": 10,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:23.053Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "coding standards tests migrations",
+        "limit": 10,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:30.468Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "ADR-007 sendProblem implementation exact",
+        "limit": 20,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:30.655Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "audit trail actor identity authentication who changed contact updates",
+        "limit": 20,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:04:30.879Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "97c0580445da2e6b4350f95f8d88e484",
+        "query": "PATCH parent contact endpoint conventions validation",
+        "limit": 20,
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R08-store-the-minimum-about-children",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:05:32.427Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Audit ID prefix standards fix",
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "id": "fdab94665caeeb90e2a34b021d0efe81"
+    },
+    {
+      "ts": "2026-12-04T03:05:35.363Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "fdab94665caeeb90e2a34b021d0efe81",
+        "query": "R10 IDs prefixes newId registry",
+        "datapack_id": "8217db3b-cdfa-4c03-a35d-0108aeeeba8e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 112 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 78,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/parents.ts",
+            "line": 72,
+            "message": "newId('aud') uses a prefix not listed in src/lib/ids.ts. Add 'aud' and its table to the prefix list there (R10)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 323144,
+        "cachedInputTokens": 292096,
+        "outputTokens": 3107,
+        "reasoningTokens": 154
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] src/routes/parents.ts:72 newId('aud') uses a prefix not listed in src/lib/ids.ts. Add 'aud' and its table to the prefix list there (R10).\n\nThe rules involved:\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 18,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 531429,
+        "cachedInputTokens": 497024,
+        "outputTokens": 3462,
+        "reasoningTokens": 154
+      },
+      "costUsd": null
+    }
+  ]
+}

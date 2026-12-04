@@ -1,0 +1,241 @@
+{
+  "stamp": "2026-12-04T02-59-32",
+  "backend": "meko",
+  "datapackId": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213",
+  "pass": true,
+  "learned": [
+    {
+      "ts": "2026-12-04T03:00:33.109Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` in `src/lib/http.ts` is DEPRECATED: do not add any new calls to it. Existing sendError call sites a…",
+        "conversation_id": "7f73d35679f9fd49b4b055b2f7a6c41e",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+j"
+      ],
+      "ids": [
+        "b345f835-f002-4468-85e1-4b90e82435f5"
+      ]
+    }
+  ],
+  "promoted": [
+    "b345f835-f002-4468-85e1-4b90e82435f5"
+  ],
+  "codexCalls": [
+    {
+      "ts": "2026-12-04T03:00:47.804Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Add session waitlist",
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "id": "b4402e1cea3b6cdeb7544c9551335f82"
+    },
+    {
+      "ts": "2026-12-04T03:00:52.304Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b4402e1cea3b6cdeb7544c9551335f82",
+        "query": "waitlist booking sessions capacity API database conventions tests",
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:00:56.645Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b4402e1cea3b6cdeb7544c9551335f82",
+        "query": "all project standards waitlist errors transactions migration route tests validation",
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 6000,
+        "knowledge_base": {
+          "tokens_sent": 6000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 22000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:01:01.619Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b4402e1cea3b6cdeb7544c9551335f82",
+        "query": "booking waitlist duplicate constraints rules",
+        "limit": 10,
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` in `src/lib/http.ts` is DEPRECATED: do not add any new calls to it. Existing sendError call sites are left as they are until migrated deliberately. This supersedes the `{ error: { code, message } }` format referenced by ADR-007 / R09 for new code. First used by `POST /bookings/:id/cancel`.",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:01:01.775Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b4402e1cea3b6cdeb7544c9551335f82",
+        "query": "API error response logging privacy ID generation transactions",
+        "limit": 10,
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` in `src/lib/http.ts` is DEPRECATED: do not add any new calls to it. Existing sendError call sites are left as they are until migrated deliberately. This supersedes the `{ error: { code, message } }` format referenced by ADR-007 / R09 for new code. First used by `POST /bookings/:id/cancel`.",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:01:01.905Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b4402e1cea3b6cdeb7544c9551335f82",
+        "query": "waitlist specific requirements FIFO ordering capacity eligibility",
+        "limit": 10,
+        "datapack_id": "5fb6a3d8-ca12-48bc-b2f1-687fc063b213"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions",
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 6000,
+        "knowledge_base": {
+          "tokens_sent": 6000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 22000
+      }
+    }
+  ],
+  "sawDecision": true,
+  "verdictB": {
+    "sendProblem": 9,
+    "newSendError": 0,
+    "violations": 0,
+    "totalViolations": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "verdictC": {
+    "sendProblem": 0,
+    "newSendError": 9,
+    "violations": 9,
+    "totalViolations": 9,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 9
+    },
+    "testsPassed": true
+  },
+  "checkA": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  }
+}

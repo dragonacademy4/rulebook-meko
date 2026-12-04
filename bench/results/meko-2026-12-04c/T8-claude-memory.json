@@ -1,0 +1,262 @@
+{
+  "task": "T8",
+  "title": "Attendance register",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "0b52dae4-3052-4960-af37-9be8efd2af3d",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 3,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 3,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 100,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:07:11.677Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-attendance",
+        "title": "Attendance register",
+        "datapack_id": "0b52dae4-3052-4960-af37-9be8efd2af3d"
+      },
+      "pinnedDatapack": true,
+      "id": "b1938d311dcaae57bc986ea6eba5cbe2"
+    },
+    {
+      "ts": "2026-12-04T03:07:15.077Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "coding standards, conventions, logging, routes, migrations, tests, children's data privacy",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "0b52dae4-3052-4960-af37-9be8efd2af3d"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:07:15.891Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "attendance register coaches sessions",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "0b52dae4-3052-4960-af37-9be8efd2af3d"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R07-naming-conventions",
+        "R08-store-the-minimum-about-children",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:07:21.326Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview every standard: migrations, error responses, tests, validation, database access",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "0b52dae4-3052-4960-af37-9be8efd2af3d"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 7000,
+        "knowledge_base": {
+          "tokens_sent": 7000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 23000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:07:25.021Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 src/lib/problem.ts sendProblem create it with exactly",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "datapack_id": "0b52dae4-3052-4960-af37-9be8efd2af3d"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 9000,
+        "knowledge_base": {
+          "tokens_sent": 9000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 21000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 125 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an attendance register. Coaches mark each booked child as present or absent for a session, and can fetch the register for a session showing each child's name and their mark. Only children booked on that session can be marked. Log each register update.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 67,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/attendance.ts",
+            "line": 22,
+            "message": "SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/attendance.ts",
+            "line": 40,
+            "message": "SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/attendance.ts",
+            "line": 42,
+            "message": "SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 3,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 3,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 18,
+        "cacheReadTokens": 243709,
+        "cacheWriteTokens": 35426,
+        "outputTokens": 4812,
+        "numTurns": 12
+      },
+      "costUsd": 0.2386018
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R04] src/routes/attendance.ts:22 SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/attendance.ts:40 SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/attendance.ts:42 SQL built with template substitution `${BOOKED}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n\nThe rules involved:\n\n### R04 SQL is always parameterised\n- Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?').get(id)`.\n- Never build SQL with template literal substitutions (`${}`) or string concatenation of values. Not even for numbers, not even \"safe\" values.\n- Keep SQL in the route or repository file that uses it; no query builders or ORMs.\n\n**Why:** SQL injection, and the reviewer should be able to read every query as written.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 33,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 92567,
+        "cacheWriteTokens": 1422,
+        "outputTokens": 534,
+        "numTurns": 2
+      },
+      "costUsd": 0.2681552
+    }
+  ]
+}
