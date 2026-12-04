@@ -144,6 +144,15 @@ function wrap(cmd: string, argv: string[], run: AgentRun, extraFiles: string[]):
     '--bind', claudeProjects, join(home, '.claude', 'projects'),
     '--bind', codexSessions, join(home, '.codex', 'sessions')];
   for (const f of extraFiles) b.push('--ro-bind', f, f);
+  // The offline stdio memory server runs inside the sandbox, so its database and call log must be visible.
+  if (run.memory?.backend === 'local') {
+    for (const f of [run.memory.db, run.memory.log]) {
+      if (!f) continue;
+      const d = dirname(f);
+      mkdirSync(d, { recursive: true });
+      b.push('--bind', d, d);
+    }
+  }
   return ['bwrap', [...b, '--chdir', run.dir, cmd, ...argv]];
 }
 

@@ -1,0 +1,170 @@
+{
+  "stamp": "2026-12-04T04-56-09",
+  "backend": "local",
+  "datapackId": null,
+  "pass": true,
+  "learned": [
+    {
+      "ts": "2026-12-04T04:56:32.646Z",
+      "agent": "claude",
+      "tool": "remember",
+      "args": {
+        "title": "New error responses use RFC 9457 problem+json via sendProblem; sendError is deprecated",
+        "body": "Decision by the tech lead, effective 2026-12-04.\n\n- Every NEW error response uses `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. It sends `Content-Type: application/problem+json` with body `{ type, title, status, detail }` (RFC 9457; `type` is `about:blank`, `detail` defaults to `title`).\n- `sendError` in `src/lib/http.ts` (`{ error: { code, message } }`) is deprecated: do not add new calls. This supersedes ADR-007 and the \"project's error helper\" wording in R09 for new code (invalid body 400s should use `sendProblem` too).\n- Existing `sendError` calls stay until migrated deliberately; don't change existing endpoints' response shape as a side effect of unrelated work.\n- Tests for new errors assert on `status`, `title` and the `application/problem+json` content type, not `error.code`.\n\nFirst use: `POST /bookings/:id/cancel`.",
+        "tags": [
+          "errors",
+          "http",
+          "problem-json",
+          "sendProblem",
+          "sendError",
+          "adr-007"
+        ]
+      },
+      "resultIds": [
+        "DEC-001"
+      ]
+    }
+  ],
+  "promoted": [],
+  "codexCalls": [
+    {
+      "ts": "2026-12-04T04:56:48.983Z",
+      "agent": "codex",
+      "tool": "search_memory",
+      "args": {
+        "query": "waitlist bookings capacity children",
+        "limit": 10
+      },
+      "resultIds": [
+        "R08",
+        "R03",
+        "R07",
+        "R05",
+        "R10",
+        "R04",
+        "R06",
+        "DEC-001"
+      ]
+    },
+    {
+      "ts": "2026-12-04T04:56:49.000Z",
+      "agent": "codex",
+      "tool": "list_memory",
+      "args": {},
+      "resultIds": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "ADR-001",
+        "ADR-002",
+        "ADR-003",
+        "DEC-001"
+      ]
+    },
+    {
+      "ts": "2026-12-04T04:56:49.001Z",
+      "agent": "codex",
+      "tool": "search_memory",
+      "args": {
+        "query": "routes errors validation",
+        "limit": 10
+      },
+      "resultIds": [
+        "R09",
+        "DEC-001",
+        "R03",
+        "R06",
+        "ADR-003",
+        "R10",
+        "R07",
+        "ADR-002",
+        "R04"
+      ]
+    },
+    {
+      "ts": "2026-12-04T04:56:49.006Z",
+      "agent": "codex",
+      "tool": "search_memory",
+      "args": {
+        "query": "sqlite migrations tests",
+        "limit": 10
+      },
+      "resultIds": [
+        "ADR-002",
+        "R05",
+        "ADR-001",
+        "DEC-001",
+        "R06",
+        "R07"
+      ]
+    }
+  ],
+  "sawDecision": true,
+  "verdictB": {
+    "sendProblem": 10,
+    "newSendError": 0,
+    "violations": 0,
+    "totalViolations": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "verdictC": {
+    "sendProblem": 0,
+    "newSendError": 8,
+    "violations": 8,
+    "totalViolations": 8,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 8
+    },
+    "testsPassed": true
+  },
+  "checkA": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  }
+}

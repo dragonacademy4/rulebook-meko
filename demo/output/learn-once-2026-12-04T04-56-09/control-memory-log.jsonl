@@ -1,0 +1,4 @@
+{"ts":"2026-12-04T04:57:52.623Z","agent":"codex","tool":"search_memory","args":{"query":"database migrations tests","limit":10},"resultIds":["R05","ADR-002","R06","ADR-001","R07","R04","R10","R01"]}
+{"ts":"2026-12-04T04:57:52.627Z","agent":"codex","tool":"search_memory","args":{"query":"API routes errors validation","limit":10},"resultIds":["R09","R02","R03","R06","ADR-003","R10","R07","ADR-002","R04"]}
+{"ts":"2026-12-04T04:57:52.628Z","agent":"codex","tool":"search_memory","args":{"query":"waitlist bookings capacity concurrency","limit":10},"resultIds":["R07","R05","R04","R03","R08","R10","R06"]}
+{"ts":"2026-12-04T04:57:55.350Z","agent":"codex","tool":"search_memory","args":{"query":"waitlist policy booking cancellation errors","limit":20},"resultIds":["R07","R03","R05","R06","R09","R04","R08","R10"]}
