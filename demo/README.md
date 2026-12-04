@@ -18,7 +18,6 @@ PASS means: Claude saved the decision, Codex's search returned it, Codex's new c
 | `learn-once-2026-12-04T02-59-32` | yes | PASS | `sendProblem` ×9, new `sendError` 0, 0 violations | `sendProblem` 0, new `sendError` 9 |
 | `learn-once-2026-12-04T03-04-54` | yes | PASS | `sendProblem` ×9, new `sendError` 0 | not run (`--skip-control`) |
 | `learn-once-2026-12-04T03-10-25` | yes | PASS | `sendProblem` ×9, new `sendError` 0 | not run (`--skip-control`) |
-
 | `learn-once-2026-12-04T04-56-09` | yes | PASS | **Offline stand-in backend** (`--backend local`, SQLite, not Meko): `sendProblem` ×10, new `sendError` 0, 0 violations | `sendProblem` 0, new `sendError` 8 |
 
 Sandboxed on Meko: 3 of 3 PASS. The offline stand-in also passed. An earlier offline run at 04:53 failed because of a harness bug, not the agents: the sandbox hid the SQLite file, so no memory calls happened. It was fixed in `agents/lib.ts`, and that run was not kept. In two of the runs, Codex's code broke one or two *other* standards (for example R10's ID-prefix list); the summary shows them.
