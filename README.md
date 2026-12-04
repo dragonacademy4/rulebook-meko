@@ -7,6 +7,38 @@ Rulebook is an entry for ContextCon "Remember Everything", Challenge 01. It puts
 Everything here runs on **real Meko**: the open-source release (`meko 1.20261126.1`, Apache 2.0), running locally. Every number below was measured by the scripts in this repo, and the raw logs sit next to the results.
 
 <!-- RESULTS:START -->
+## Results (measured 4 Dec 2026, real Meko, sandboxed agents)
+
+**1. A decision learned in one agent reaches the other.** This is the drift experiment: 8 feature tasks, 2 repeats, [report](bench/results/drift-final/REPORT.md). The tech lead's new rule, "errors are problem+json" (ADR-007), was made in a Claude Code session after the standards were written down.
+
+| Codex CLI, first attempt | Two instruction files, drifted<br/>(`CLAUDE.md` updated, `AGENTS.md` not) | One Meko datapack<br/>(the decision exists only as the memory Claude saved) |
+|---|---:|---:|
+| ADR-007 violations per task | **4.38** | **0.00** |
+| All violations per task | 4.50 | 0.13 |
+| Clean on the first attempt | 2 / 16 | 14 / 16 |
+| Rework turns needed | 14 | 2 |
+
+In the drifted case Claude Code, reading its own updated file, made 0 violations. With the shared datapack it made 0.69 per task, because it sometimes skipped a search and broke another rule (R03/R04). Every number is in the report.
+
+**2. Learn once, follow everywhere: 3 of 3 sandboxed runs passed.** Claude saved the decision, the tech lead promoted it, and Codex, in a fresh session on an unrelated feature, found it with `context_search`. Codex then used `sendProblem` 9 times and added no `sendError`. In the control run, where memory never learned the decision, Codex added 9 `sendError` calls. See [demo/README.md](demo/README.md).
+
+**3. Fixed rules: shared memory matches a standards file once the datapack is built right.** 192 runs, 24 per agent per condition, [report](bench/results/final/REPORT.md).
+
+![Rule violations per task, first attempt](bench/results/final/chart.svg)
+
+| Violations per task, first attempt | No standards | Standards file in repo | Meko v1 | Meko v2 |
+|---|---:|---:|---:|---:|
+| Claude Code | 5.29 | 0.21 | 2.50 | 0.46 |
+| Codex CLI | 5.54 | 0.08 | 0.67 | 0.08 |
+| Both, excluding ADR-007 | 1.13 | 0.15 | 0.54 | 0.27 |
+| Rules restated in rework (48 runs) | 72 | 4 | 25 | 8 |
+
+- **v1** put the standards in the datapack's knowledge base only. Broad, multi-topic searches often missed ADR-007; the [run log](bench/README.md) shows it.
+- **v2** adds one short Meko memory per standard and one line telling agents to search once per topic. We made v2 after seeing v1's results, ran it separately, and report both.
+
+**4. Design to merge, two agents, one memory.** Claude writes the design note, Codex implements it, then come the checks, a fresh Claude review, Codex fixes and a merge gate, all recorded as a Meko conversation with reasoning and plan. Of the runs so far, two merged; one sandboxed run was **refused** by the gate, because the reviewer still had valid ADR-007 comments after the fix-round cap. See [demo/README.md](demo/README.md).
+
+**What it costs.** At this size (14 short standards), shared memory uses more tokens than pasting the standards into the instruction file. For example, Codex used 10.4M input tokens with Meko v2 against 3.4M with the file, across 24 runs. Meko's own `token_savings` figure compares against sending the whole matching context, not against a file. We haven't measured larger standards sets.
 <!-- RESULTS:END -->
 
 ## The problem
@@ -84,7 +116,7 @@ To use Meko Cloud instead of local Meko, set `MEKO_URL=https://mcp.mekodata.ai/m
 | `checks/` | One static/AST check per standard, with planted-violation self-tests. |
 | `bench/` | Tasks, runner, rescorer, report; `results/` holds every run's raw JSON, patches and agent logs. |
 | `demo/` | Learn-once and lifecycle scripts; `output/` holds their transcripts, patches and logs. |
-| `docs/` | Architecture, benchmark method, video script. |
+| `docs/` | Architecture and the original build spec. |
 
 ## Benchmark method, and why you can trust the numbers
 
@@ -96,10 +128,10 @@ To use Meko Cloud instead of local Meko, set `MEKO_URL=https://mcp.mekodata.ai/m
 
 ## Honest limits
 
-- One run per task, agent and condition. Agents vary between runs, so treat small differences as noise.
+- Three repeats per task, agent and condition for the fixed-rules benchmark, and two for the drift experiment. Agents vary between runs, so treat small differences (for example 0.08 against 0.21) as noise.
 - The checks are static. They catch the patterns each rule names, not every possible violation. Known blind spots are listed in `checks/README.md`.
 - ADR-007 ("errors are problem+json") is a decision the code base does not yet show; the old pattern is everywhere. It is the kind of rule shared memory exists for, and it dominates the no-standards counts. The report therefore also shows every figure **with ADR-007 excluded**.
-- Pasting every standard into the instruction file also works for compliance. The difference is maintenance and learning: one place for every agent, and decisions learned mid-session reach the other agent without anyone editing two files.
+- Pasting every standard into the instruction file also works for fixed rules, and it is cheaper in tokens at this size. Shared memory wins when a decision is learned mid-stream: there is one place for every agent, and nobody has to edit two files. The drift experiment measures exactly that.
 - Meko runs locally here. Cloud-only features (self-learning tools, `track_token_usage`, Postgres in the datapack) are not exercised.
 - Claude Code ran Sonnet 5.5 (`claude-sonnet-5-5`) and Codex ran its default model (recorded in each run's `meta.json`).
 
