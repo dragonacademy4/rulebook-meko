@@ -1,0 +1,5 @@
+{
+  "provenance": "Text Claude Code saved with memory_add in demo/output/learn-once-2026-12-04T02-59-32 (sandboxed learn-once run, 4 Dec 2026), copied verbatim.",
+  "agent_id": "claude_code:oakfield",
+  "text": "DECISION (tech lead, effective 2026-12-04): every NEW error response in the Oakfield booking API uses RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` in `src/lib/http.ts` is DEPRECATED: do not add any new calls to it. Existing sendError call sites a\u2026"
+}

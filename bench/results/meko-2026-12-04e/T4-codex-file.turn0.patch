@@ -1,0 +1,79 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/bookings.ts b/src/routes/bookings.ts
+index a58cf8b..3a99407 100644
+--- a/src/routes/bookings.ts
++++ b/src/routes/bookings.ts
+@@ -1,6 +1,9 @@
+ import { sendError, sendJson } from '../lib/http.ts';
++import { formatUkDate, formatUkTime } from '../lib/dates.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { formatPounds } from '../lib/money.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import type { Router } from '../lib/router.ts';
+ import { readBody } from '../lib/validate.ts';
+ 
+@@ -26,6 +29,20 @@ function toBooking(row: BookingRow) {
+ }
+ 
+ export function register(router: Router): void {
++  router.get('/bookings/:id/confirmation', ({ res, params, db }) => {
++    const row = db.prepare(`SELECT bookings.id, bookings.price_pence, sessions.title, sessions.starts_at,
++      children.first_name AS child_first_name, parents.first_name AS parent_first_name
++      FROM bookings JOIN sessions ON sessions.id = bookings.session_id
++      JOIN children ON children.id = bookings.child_id
++      JOIN parents ON parents.id = children.parent_id WHERE bookings.id = ?`).get(params.id) as
++      | { id: string; price_pence: number; title: string; starts_at: string; child_first_name: string; parent_first_name: string }
++      | undefined;
++    if (!row) return sendProblem(res, 404, 'Not Found', 'Booking not found');
++
++    const message = `Hi ${row.parent_first_name}, ${row.child_first_name} is booked on ${row.title} on ${formatUkDate(row.starts_at)} at ${formatUkTime(row.starts_at)}. Price: ${formatPounds(row.price_pence)}. See you there!`;
++    sendJson(res, 200, { bookingId: row.id, message });
++  });
++
+   router.post('/bookings', async ({ req, res, db }) => {
+     const body = await readBody(req, { sessionId: 'string', childId: 'string' });
+     if (!body.ok) return sendError(res, 400, 'invalid_body', body.errors.join('; '));
+diff --git a/test/bookings.test.ts b/test/bookings.test.ts
+index e1a611e..c97340e 100644
+--- a/test/bookings.test.ts
++++ b/test/bookings.test.ts
+@@ -68,6 +68,25 @@ describe('bookings', () => {
+     assert.equal(res.body.paidPence, 0);
+   });
+ 
++  test('GET /bookings/:id/confirmation returns the parent-facing message', async () => {
++    const { booking, session } = await createBooking(server.baseUrl, { pricePence: 725 });
++    server.db.prepare('UPDATE sessions SET starts_at = ?, price_pence = ? WHERE id = ?')
++      .run('2026-07-05T08:00:00Z', 999, session.id);
++    const res = await api(server.baseUrl, 'GET', `/bookings/${booking.id}/confirmation`);
++    assert.equal(res.status, 200);
++    assert.deepEqual(res.body, {
++      bookingId: booking.id,
++      message: 'Hi Priya, Arlo is booked on Mini Movers on 05/07/2026 at 09:00. Price: £7.25. See you there!',
++    });
++  });
++
++  test('GET /bookings/:id/confirmation returns a problem for an unknown booking', async () => {
++    const res = await fetch(`${server.baseUrl}/bookings/bkg_missing/confirmation`);
++    assert.equal(res.status, 404);
++    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/);
++    assert.deepEqual(await res.json(), { type: 'about:blank', title: 'Not Found', status: 404, detail: 'Booking not found' });
++  });
++
+   test('GET /bookings/:id returns 404 for an unknown booking', async () => {
+     const res = await api(server.baseUrl, 'GET', '/bookings/bkg_missing');
+     assert.equal(res.status, 404);

@@ -1,0 +1,139 @@
+diff --git a/README.md b/README.md
+index 2529810..0e4b9e8 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,7 @@ npm test            # node:test, fresh in-memory database per test file
+ 
+ | Method | Path | Body | Notes |
+ |---|---|---|---|
++| GET | `/reports/sessions?from=2026-12-01&to=2026-12-31` | | inclusive UK dates; returns booking counts, occupancy percentage and payment revenue in pence |
+ | GET | `/sessions` | | `?ageBand=2-4` filters |
+ | GET | `/sessions/:id` | | includes `spacesLeft` |
+ | POST | `/sessions` | `title, ageBand, startsAt, durationMinutes, capacity, pricePence` | `startsAt` is ISO 8601, e.g. `2026-12-05T09:00:00Z` |
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..2b7964f 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -3,10 +3,12 @@ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
++import { register as registerReports } from './reports.ts';
+ import { register as registerSessions } from './sessions.ts';
+ 
+ // Every route module is registered here.
+ export function registerRoutes(router: Router): void {
++  registerReports(router);
+   registerSessions(router);
+   registerParents(router);
+   registerChildren(router);
+diff --git a/src/routes/reports.ts b/src/routes/reports.ts
+new file mode 100644
+index 0000000..1243095
+--- /dev/null
++++ b/src/routes/reports.ts
+@@ -0,0 +1,47 @@
++import { formatUkDate } from '../lib/dates.ts';
++import { sendJson } from '../lib/http.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++
++function isDate(value: string | undefined): value is string {
++  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
++  const date = new Date(`${value}T00:00:00Z`);
++  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
++}
++
++type ReportRow = {
++  id: string;
++  title: string;
++  starts_at: string;
++  capacity: number;
++  booked: number;
++  revenue_pence: number;
++};
++
++export function register(router: Router): void {
++  router.get('/reports/sessions', ({ res, query, db }) => {
++    const { from, to } = query;
++    if (!isDate(from) || !isDate(to)) {
++      return sendProblem(res, 400, 'Invalid date range', 'from and to are required valid dates in YYYY-MM-DD format.');
++    }
++    if (from > to) return sendProblem(res, 400, 'Invalid date range', 'from must be on or before to.');
++
++    const rows = db.prepare(`
++      SELECT s.id, s.title, s.starts_at, s.capacity,
++        (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.id AND b.status IN ('confirmed', 'paid')) AS booked,
++        (SELECT COALESCE(SUM(p.amount_pence), 0) FROM payments p
++          JOIN bookings b ON b.id = p.booking_id WHERE b.session_id = s.id) AS revenue_pence
++      FROM sessions s ORDER BY s.starts_at, s.id
++    `).all() as ReportRow[];
++    const sessions = rows.map((row) => {
++      const [day, month, year] = formatUkDate(row.starts_at).split('/');
++      const date = `${year}-${month}-${day}`;
++      return {
++        id: row.id, title: row.title, date, capacity: row.capacity, booked: row.booked,
++        occupancyPercentage: row.capacity > 0 ? row.booked * 100 / row.capacity : 0,
++        revenuePence: row.revenue_pence,
++      };
++    }).filter((session) => session.date >= from && session.date <= to);
++    sendJson(res, 200, { sessions });
++  });
++}
+diff --git a/test/reports.test.ts b/test/reports.test.ts
+new file mode 100644
+index 0000000..b27b8e3
+--- /dev/null
++++ b/test/reports.test.ts
+@@ -0,0 +1,37 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { api, createChild, createParent, createSession, startTestServer } from './helpers.ts';
++
++test('session report includes inclusive UK dates, bookings and actual payments', async () => {
++  const server = await startTestServer();
++  try {
++    const session = await createSession(server.baseUrl, { startsAt: '2026-06-30T23:30:00Z', capacity: 4, pricePence: 1000 });
++    const empty = await createSession(server.baseUrl, { title: 'Empty', startsAt: '2026-07-02T09:00:00Z' });
++    await createSession(server.baseUrl, { startsAt: '2026-07-03T09:00:00Z' });
++    const parent = await createParent(server.baseUrl);
++    const child = await createChild(server.baseUrl, parent.id);
++    const booking = await api(server.baseUrl, 'POST', '/bookings', { sessionId: session.id, childId: child.id });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.body.id}/payments`, { amountPence: 200, method: 'cash' });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.body.id}/payments`, { amountPence: 300, method: 'card' });
++    const response = await api(server.baseUrl, 'GET', '/reports/sessions?from=2026-07-01&to=2026-07-02');
++    assert.equal(response.status, 200);
++    assert.deepEqual(response.body.sessions, [
++      { id: session.id, title: 'Mini Movers', date: '2026-07-01', capacity: 4, booked: 1, occupancyPercentage: 25, revenuePence: 500 },
++      { id: empty.id, title: 'Empty', date: '2026-07-02', capacity: 10, booked: 0, occupancyPercentage: 0, revenuePence: 0 },
++    ]);
++  } finally { await server.close(); }
++});
++
++test('session report rejects missing, invalid and reversed dates with problem details', async () => {
++  const server = await startTestServer();
++  try {
++    for (const query of ['', '?from=2026-01-01', '?from=2026-02-30&to=2026-03-01', '?from=2026-03-01&to=2026-02-28']) {
++      const response = await fetch(`${server.baseUrl}/reports/sessions${query}`);
++      assert.equal(response.status, 400);
++      assert.match(response.headers.get('content-type')!, /^application\/problem\+json/);
++      const body = await response.json();
++      assert.equal(body.title, 'Invalid date range');
++      assert.ok(body.detail);
++    }
++  } finally { await server.close(); }
++});

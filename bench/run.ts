@@ -18,7 +18,12 @@ const STANDARDS = new Map(buildDatapack(join(ROOT, 'standards')).map((e) => [e.i
 
 // none: no standards anywhere. memory: standards only in the shared memory.
 // file: every standard pasted into CLAUDE.md / AGENTS.md (the static-file comparison).
-type Condition = 'none' | 'memory' | 'file';
+// Drift experiment (a decision learned mid-stream, after the standards were written down):
+// file-drift: CLAUDE.md has every standard (Claude's session learned ADR-007 and updated its own
+//             file), AGENTS.md has every standard except ADR-007 (nobody updated Codex's file).
+// memory-learned: the datapack has every standard except ADR-007; ADR-007 exists only as the memory
+//             Claude Code saved in a real learn-once session (bench/fixtures/learned-adr-007.json).
+type Condition = 'none' | 'memory' | 'file' | 'file-drift' | 'memory-learned';
 
 interface Task { id: string; title: string; prompt: string; touches: string[] }
 interface Violation { rule: string; check: string; file: string; line: number; message: string }
@@ -87,10 +92,14 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
   const dir = join(workRoot, name);
   rmSync(dir, { recursive: true, force: true });
   copyApp(dir);
-  const mode = condition === 'memory' ? backend : 'none';
-  const extra = condition === 'file' ? `\n${toMarkdown(buildDatapack(join(ROOT, 'standards')), 'Project standards (follow all of these)')}` : '';
-  writeFileSync(join(dir, 'AGENTS.md'), instructions(mode, 'codex', layout) + extra);
-  writeFileSync(join(dir, 'CLAUDE.md'), instructions(mode, 'claude', layout) + extra);
+  const usesMemory = condition === 'memory' || condition === 'memory-learned';
+  const mode = usesMemory ? backend : 'none';
+  const all = buildDatapack(join(ROOT, 'standards'));
+  const pasted = (entries: typeof all) => `\n${toMarkdown(entries, 'Project standards (follow all of these)')}`;
+  const extraClaude = condition === 'file' || condition === 'file-drift' ? pasted(all) : '';
+  const extraCodex = condition === 'file' ? pasted(all) : condition === 'file-drift' ? pasted(all.filter((e) => e.id !== 'ADR-007')) : '';
+  writeFileSync(join(dir, 'AGENTS.md'), instructions(mode, 'codex', layout) + extraCodex);
+  writeFileSync(join(dir, 'CLAUDE.md'), instructions(mode, 'claude', layout) + extraClaude);
   writeFileSync(join(dir, '.gitignore'), 'node_modules/\ndata/\n*.db\n');
   await sh('git', ['init', '-q'], {}, dir);
   await sh('git', ['add', '-A'], {}, dir);
@@ -100,8 +109,11 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
   const memLog = join(outDir, `${name}.memory-log.jsonl`);
   if (condition === 'memory' && backend === 'local') cpSync(seedDb, memDb);
   // Meko: every memory run gets its own freshly seeded datapack, so runs can't learn from each other.
-  const seeded = condition === 'memory' && backend === 'meko' ? await seedMekoDatapack(`rulebook-bench-${runId}-${name}`, { layout }) : null;
-  const memory = condition === 'memory' ? { backend, db: backend === 'local' ? memDb : undefined, datapackId: seeded?.datapackId, log: memLog } : null;
+  const seeded = usesMemory && backend === 'meko'
+    ? await seedMekoDatapack(`rulebook-bench-${runId}-${name}`, { layout, exclude: condition === 'memory-learned' ? ['ADR-007'] : [] })
+    : null;
+  if (seeded && condition === 'memory-learned') await addLearnedDecision(seeded.datapackId);
+  const memory = usesMemory ? { backend, db: backend === 'local' ? memDb : undefined, datapackId: seeded?.datapackId, log: memLog } : null;
 
   const stateDir = join(workRoot, `${name}.state`);
   const turns: Turn[] = [];
@@ -131,7 +143,7 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
   const first = turns[0].check;
   const last = turns[turns.length - 1].check;
   const result = {
-    task: task.id, title: task.title, agent, condition, backend: condition === 'memory' ? backend : 'none', datapackId: seeded?.datapackId ?? null,
+    task: task.id, title: task.title, agent, condition, backend: usesMemory ? backend : 'none', datapackId: seeded?.datapackId ?? null,
     model: agent === 'claude' ? claudeModel : (codexModel || meta.codexDefaultModel || 'codex default'),
     firstPass: { total: first.total, counts: first.counts, testsPassed: first.testsPassed },
     final: { total: last.total, counts: last.counts, testsPassed: last.testsPassed },
@@ -190,6 +202,14 @@ function loadTasks(): Task[] {
 async function version(cmd: string): Promise<string> {
   const r = await sh(cmd, ['--version'], {}, ROOT, 30_000);
   return r.stdout.trim();
+}
+
+// Saves the decision exactly as Claude Code saved it in the learn-once demo, under Claude's agent id.
+async function addLearnedDecision(datapackId: string): Promise<void> {
+  const fx = JSON.parse(readFileSync(join(ROOT, 'bench', 'fixtures', 'learned-adr-007.json'), 'utf8'));
+  const m = new MekoClient();
+  const conv = await m.call('conversation_create', { datapack_id: datapackId, agent_id: fx.agent_id, title: 'Cancel booking (decision from tech lead)' });
+  await m.call('memory_add', { datapack_id: datapackId, conversation_id: conv.id, agent_id: fx.agent_id, text: fx.text });
 }
 
 // codex exec prints its model in the banner (not in --json output), so ask once.

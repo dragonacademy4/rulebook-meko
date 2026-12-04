@@ -3,7 +3,7 @@
 //   design (Claude Code) -> implement (Codex CLI) -> test + checks -> review (Claude Code, fresh session)
 //   -> fix (Codex, same session) if needed -> merge to main (only if approved, clean and green)
 //
-//   node --no-warnings demo/lifecycle.ts [--backend local|meko] [--max-fix 2]
+//   node --no-warnings demo/lifecycle.ts [--backend local|meko] [--max-fix 3]
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +15,7 @@ import { MekoTrace } from '../memory/meko-trace.ts';
 const argv = process.argv.slice(2);
 const opt = (k: string, d: string) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : d);
 const backend = opt('backend', 'meko') as 'local' | 'meko';
-const maxFix = Number(opt('max-fix', '2'));
+const maxFix = Number(opt('max-fix', '3'));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const out = join(ROOT, 'demo', 'output', `lifecycle-${stamp}`);
 const dir = join('/tmp/rulebook-lifecycle', stamp, 'repo');

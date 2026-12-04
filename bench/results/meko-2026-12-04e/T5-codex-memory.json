@@ -1,0 +1,275 @@
+{
+  "task": "T5",
+  "title": "Occupancy and revenue report",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 73,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:19:14.892Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Session report endpoint",
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "id": "45137bef4fe7d28a929588e3b95fbc48"
+    },
+    {
+      "ts": "2026-12-04T03:19:21.445Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "report endpoint sessions bookings payments occupancy revenue dates API conventions",
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people",
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 7000,
+        "knowledge_base": {
+          "tokens_sent": 7000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 23000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:19:29.420Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "R01 R03 R04 R05 R06 R07 R09 reports money errors tests",
+        "limit": 30,
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes",
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:19:29.728Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "reporting occupancy revenue SQL payments bookings endpoint validation response conventions",
+        "limit": 30,
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions",
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "R04-sql-is-always-parameterised"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:19:34.173Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "report session occupancy revenue reporting ADR",
+        "limit": 20,
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts",
+        "00-overview-every-standard-in-brief",
+        "ADR-001-node-built-ins-only-at-runtime",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "R07-naming-conventions",
+        "R08-store-the-minimum-about-children",
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 16000,
+        "knowledge_base": {
+          "tokens_sent": 16000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:19:35.370Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "booking status cancelled occupancy counting revenue payments",
+        "limit": 20,
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data",
+        "R10-ids-are-prefixed-and-come-from-newid"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:19:37.428Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "45137bef4fe7d28a929588e3b95fbc48",
+        "query": "R01 money ADR-007 error response",
+        "limit": 20,
+        "datapack_id": "8f44d23f-0c08-48e5-a4b6-5dbd4da75a25"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 5 files changed, 100 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a report endpoint for the club manager: for every session between two dates (query params), show the session title, date, capacity, number booked, occupancy percentage and revenue taken so far (payments). Validate the dates and return a helpful error if they're missing or the wrong way round.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 73,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 380885,
+        "cachedInputTokens": 340096,
+        "outputTokens": 2656,
+        "reasoningTokens": 94
+      },
+      "costUsd": null
+    }
+  ]
+}

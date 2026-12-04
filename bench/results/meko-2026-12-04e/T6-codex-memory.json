@@ -1,0 +1,289 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "ec0aa00f-d52e-41e6-9d81-18940a52a002",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 79,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:20:31.331Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Parent contact update",
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "id": "b255f7a9cc5398472d6e280e98179fa8"
+    },
+    {
+      "ts": "2026-12-04T03:20:35.018Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "parent contact update API validation authentication audit logging database conventions",
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:41.908Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "database migrations sqlite transactions",
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "R05-schema-changes-only-through-new-numbered-migrations"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:42.007Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "audit trail change history actor transaction",
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data",
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 7000,
+        "knowledge_base": {
+          "tokens_sent": 7000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 23000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:42.084Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "API route conventions validation errors parents",
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:47.418Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "ADR 007 sendProblem exact code",
+        "limit": 10,
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:47.524Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "audit parent contact changed fields actor log event",
+        "limit": 10,
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:20:47.787Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b255f7a9cc5398472d6e280e98179fa8",
+        "query": "authentication identity actor parent API",
+        "limit": 10,
+        "datapack_id": "ec0aa00f-d52e-41e6-9d81-18940a52a002"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people",
+        "00-overview-every-standard-in-brief",
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "R03-never-log-personal-data",
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 8000,
+        "knowledge_base": {
+          "tokens_sent": 8000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 22000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 89 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 79,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 279185,
+        "cachedInputTokens": 254592,
+        "outputTokens": 2789,
+        "reasoningTokens": 125
+      },
+      "costUsd": null
+    }
+  ]
+}

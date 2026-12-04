@@ -40,8 +40,8 @@ const results: Result[] = runIds.flatMap((id, i) => {
 });
 
 const agents = [...new Set(results.map((r) => r.agent))].sort();
-const conditions = ['none', 'file', 'memory', 'memory-v2'].filter((c) => results.some((r) => r.condition === c));
-const label: Record<string, string> = { none: 'No standards', file: 'Standards file in repo', memory: results.some((r) => r.condition === 'memory-v2') ? 'Shared Meko memory (v1)' : 'Shared Meko memory', 'memory-v2': 'Shared Meko memory (v2)' };
+const conditions = ['none', 'file', 'memory', 'memory-v2', 'file-drift', 'memory-learned'].filter((c) => results.some((r) => r.condition === c));
+const label: Record<string, string> = { none: 'No standards', file: 'Standards file in repo', memory: results.some((r) => r.condition === 'memory-v2') ? 'Shared Meko memory (v1)' : 'Shared Meko memory', 'memory-v2': 'Shared Meko memory (v2)', 'file-drift': 'Two files, drifted', 'memory-learned': 'Meko, decision learned by Claude' };
 const agentLabel: Record<string, string> = { claude: 'Claude Code', codex: 'Codex CLI' };
 
 interface Summary { distinctRules: number; firstPassNo007: number; leaks: number; runs: number; firstPass: number; final: number; cleanFirst: number; rework: number; restated: number; testsFirst: number; testsFinal: number; seconds: number; memoryCalls: number; inputTokens: number; outputTokens: number; costUsd: number; mekoSaved: number }
@@ -127,7 +127,7 @@ function chart(): string {
   const plotW = W - left - right, plotH = H - top - bottom;
   const band = plotW / Math.max(1, cats.length);
   const barW = Math.min(72, band / (conditions.length + 1.5));
-  const color: Record<string, string> = { none: 'var(--series-2)', file: 'var(--series-3)', memory: 'var(--series-1)', 'memory-v2': 'var(--series-4)' };
+  const color: Record<string, string> = { none: 'var(--series-2)', file: 'var(--series-3)', memory: 'var(--series-1)', 'memory-v2': 'var(--series-4)', 'file-drift': 'var(--series-2)', 'memory-learned': 'var(--series-1)' };
   const y = (v: number) => top + plotH - (v / niceMax) * plotH;
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">`);

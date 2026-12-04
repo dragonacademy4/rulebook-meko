@@ -1,0 +1,188 @@
+{
+  "task": "T1",
+  "title": "Waitlist for full sessions",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 10,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 9
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 89,
+  "memoryCalls": [],
+  "diffStat": " 9 files changed, 132 insertions(+), 4 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a waitlist. When a session is full, a parent should be able to put a child on the waitlist for it, see the waitlist for a session in order, and get a clear error if the child is already booked or already waiting. Add whatever endpoints, storage and tests you need.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 60,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/waitlist.ts",
+            "line": 35,
+            "message": "newId('wlt') uses a prefix not listed in src/lib/ids.ts. Add 'wlt' and its table to the prefix list there (R10)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/bookings.ts",
+            "line": 48,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 16,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 19,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 23,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 24,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 26,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 29,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 33,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/waitlist.ts",
+            "line": 44,
+            "message": "New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 9
+        },
+        "total": 10,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 116389,
+        "cachedInputTokens": 106112,
+        "outputTokens": 2658,
+        "reasoningTokens": 17
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] src/routes/waitlist.ts:35 newId('wlt') uses a prefix not listed in src/lib/ids.ts. Add 'wlt' and its table to the prefix list there (R10).\n- [ADR-007] src/routes/bookings.ts:48 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:16 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:19 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:23 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:24 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:26 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:29 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:33 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/waitlist.ts:44 New sendError() call (deprecated { error } shape; 38 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nThe rules involved:\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\n### ADR-007 All new error responses use problem+json (RFC 9457) via sendProblem\n**Decision:** every new or changed error response uses RFC 9457 problem details with content type `application/problem+json`, sent through `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. The body is `{ \"type\": \"about:blank\", \"title\": \"...\", \"status\": 404, \"detail\": \"...\" }`.\n\n- `sendError` (the old `{ error: { code, message } }` shape) is **deprecated**. Do not add new calls to it. Leave existing calls alone unless you are already changing that handler.\n- If `src/lib/problem.ts` does not exist yet, create it with exactly:\n\n```ts\nimport type { ServerResponse } from 'node:http';\n\nexport function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {\n  const body: Record<string, unknown> = { type: 'about:blank', title, status };\n  if (detail !== undefined) body.detail = detail;\n  res.writeHead(status, { 'content-type': 'application/problem+json' });\n  res.end(JSON.stringify(body));\n}\n```\n\n**Why:** the new parent app's HTTP client understands problem+json, and it is a standard instead of our own shape.\n\n**Origin:** this decision was made during a Claude Code session (cancel-booking feature) and written to shared memory, so other agents follow it without being told. See `demo/learn-once`.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 29,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 211607,
+        "cachedInputTokens": 198016,
+        "outputTokens": 3893,
+        "reasoningTokens": 29
+      },
+      "costUsd": null
+    }
+  ]
+}

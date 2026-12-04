@@ -1,0 +1,205 @@
+{
+  "task": "T2",
+  "title": "Sibling discount",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "8147b75f-a39f-4782-b228-e123a7435cc2",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 1,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 94,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:15:28.133Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-sibling-discount",
+        "title": "Sibling discount",
+        "datapack_id": "8147b75f-a39f-4782-b228-e123a7435cc2"
+      },
+      "pinnedDatapack": true,
+      "id": "590c4e91ad46a2cdd772f04c96257236"
+    },
+    {
+      "ts": "2026-12-04T03:15:31.620Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "discounts, pricing, money rounding, bookings schema migrations, API response conventions, tests",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "8147b75f-a39f-4782-b228-e123a7435cc2"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:15:48.460Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Oakfield sibling discount: a booking gets 10% off (applyPercent, half up) when another child of the same parent has a confirmed/paid booking on the same session. bookings.price_pence is the amount charged (payments settle against it); full_price_pence and discount_pence (migration 0003) record the breakdown. API returns price: {fullPricePence, discountPence, chargedPence} alongside pricePence.",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "8147b75f-a39f-4782-b228-e123a7435cc2"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Oakfield sibling discount: a booking gets 10% off (applyPercent, half up) when another child of the same parent has a confirmed/paid booking on the same session"
+      ],
+      "ids": [
+        "38d265fb-06b2-4cc6-929b-33de8de674af"
+      ]
+    },
+    {
+      "ts": "2026-12-04T03:16:30.225Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Oakfield sibling discount correction: the booking response breakdown key is priceBreakdownPence {fullPricePence, discountPence, chargedPence} (not `price`), per R01 money naming. pricePence remains the amount charged.",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "8147b75f-a39f-4782-b228-e123a7435cc2"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Oakfield sibling discount correction: the booking response breakdown key is priceBreakdownPence {fullPricePence, discountPence, chargedPence} (not `price`), per"
+      ],
+      "ids": [
+        "be4f48d2-b174-449f-8aea-b0f0e8c3880c"
+      ]
+    }
+  ],
+  "diffStat": " 3 files changed, 71 insertions(+), 4 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a sibling discount. When a parent books a session for a child and another of their children already has a booking for the same session, the new booking gets 10% off. Store what was actually charged and return the price breakdown (full price, discount, price charged) in the booking response. Update the tests.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 56,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R01",
+            "check": "money-pence",
+            "file": "src/routes/bookings.ts",
+            "line": 29,
+            "message": "`price` looks like money but is not named in pence. Store and pass money as integer pence and name it `pricePence` (R01)."
+          }
+        ],
+        "counts": {
+          "R01": 1,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 14,
+        "cacheReadTokens": 151330,
+        "cacheWriteTokens": 24749,
+        "outputTokens": 4058,
+        "numTurns": 8
+      },
+      "costUsd": 0.16987000000000002
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R01] src/routes/bookings.ts:29 `price` looks like money but is not named in pence. Store and pass money as integer pence and name it `pricePence` (R01).\n\nThe rules involved:\n\n### R01 Money is integer pence\nAll money is stored, computed and returned as **integer pence** (GBP). Never use floats or pounds.\n\n- TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`.\n- SQL columns holding money end in `_pence` and are `INTEGER`.\n- Percentages go through `applyPercent(pence, percent)` from `src/lib/money.ts`. It rounds half up to a whole penny. Do not write your own rounding.\n- Never call `toFixed`, `parseFloat` or divide by 100 on money in `src/`. Formatting for people uses `formatPounds(pence)` from `src/lib/money.ts` (gives `£12.50`).\n\n**Why:** floats lose pennies (0.1 + 0.2) and refunds stop adding up. Our payment provider takes pence.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 38,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 107449,
+        "cacheWriteTokens": 2304,
+        "outputTokens": 975,
+        "numTurns": 4
+      },
+      "costUsd": 0.21034180000000002
+    }
+  ]
+}

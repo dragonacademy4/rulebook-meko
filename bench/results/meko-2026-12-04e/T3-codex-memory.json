@@ -1,0 +1,314 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "42632c50-57b8-488d-919a-55c2c0f43346",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 86,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:16:45.550Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Booking refunds",
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "id": "5bc8837ba74d01c9b53b8a3a47f0c1e8"
+    },
+    {
+      "ts": "2026-12-04T03:16:50.136Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "booking refunds payments money audit transactions API conventions",
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R01-money-is-integer-pence",
+        "R10-ids-are-prefixed-and-come-from-newid"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:16:57.768Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "API routes validation errors authorization staff",
+        "limit": 10,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:16:57.954Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "refunds payment audit database transactions migrations",
+        "limit": 10,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:16:58.313Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "testing conventions audit logging",
+        "limit": 10,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:17:10.501Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "ADR-007 sendProblem complete implementation",
+        "limit": 8,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:17:10.771Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "refund rules transaction atomic audit trail",
+        "limit": 8,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:17:11.119Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "R04 API validation errors response",
+        "limit": 8,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:17:11.300Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "5bc8837ba74d01c9b53b8a3a47f0c1e8",
+        "query": "R02 transactions database writes",
+        "limit": 8,
+        "datapack_id": "42632c50-57b8-488d-919a-55c2c0f43346"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R04-sql-is-always-parameterised",
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 114 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 86,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 294012,
+        "cachedInputTokens": 267136,
+        "outputTokens": 3165,
+        "reasoningTokens": 26
+      },
+      "costUsd": null
+    }
+  ]
+}
