@@ -10,7 +10,7 @@ Everything here runs on **real Meko**: the open-source release (`meko 1.20261126
 
 - **The problem.** Claude Code reads `CLAUDE.md` and Codex reads `AGENTS.md`. A decision made in one agent's chat never reaches the other.
 - **Rulebook.** One Meko datapack holds the team's standards. Both agents search it before coding and save new decisions to it.
-- **Measured.** A decision Claude learned mid-stream: Codex broke it **4.38 times per task** with drifted instruction files, and **0.00** with the shared datapack, clean first time in 14 of 16 runs.
+- **Measured.** A decision Claude learned mid-stream: Codex broke it **4.38 times per task** with drifted instruction files, and **0.00** with the shared datapack, clean first time in 14 of 16 runs. The chart counts every rule, not just that decision: 4.50 against 0.13.
 
 ![A decision learned by Claude: violations per task](bench/results/drift-final/chart.svg)
 

@@ -12,10 +12,10 @@ export class MekoStore implements MemoryStore {
   private datapackId: string;
   private conversation: Promise<string> | null = null;
 
-  constructor(datapackId = process.env.MEKO_DATAPACK_ID ?? '', client = new MekoClient()) {
+  constructor(datapackId = process.env.MEKO_DATAPACK_ID ?? '', client?: MekoClient) {
     if (!datapackId) throw new Error('MekoStore needs MEKO_DATAPACK_ID');
     this.datapackId = datapackId;
-    this.client = client;
+    this.client = client ?? new MekoClient();
   }
 
   // Meko scopes calls to a conversation; one per store instance.
