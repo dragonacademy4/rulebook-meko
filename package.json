@@ -1,0 +1,26 @@
+{
+  "name": "rulebook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One memory, every coding agent: shared project standards for Claude Code and Codex via MCP, with a before/after benchmark.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "npm --prefix app test && node --no-warnings --test checks/test/*.test.ts memory/test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "node --no-warnings checks/cli.ts --app app --baseline app --run-tests",
+    "meko:start": "bin/meko-local start",
+    "meko:stop": "bin/meko-local stop",
+    "demo:learn-once": "node --no-warnings demo/learn-once.ts",
+    "demo:lifecycle": "node --no-warnings demo/lifecycle.ts",
+    "bench": "node --no-warnings bench/run.ts",
+    "bench:report": "node --no-warnings bench/report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3"
+  }
+}

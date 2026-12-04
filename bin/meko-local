@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Run Meko (open source, Apache 2.0) locally for Rulebook, with its data kept in this project.
+#
+#   bin/meko-local install   download the pinned release, check its SHA256, unpack into .meko/
+#   bin/meko-local start     start Meko on 127.0.0.1:$MEKO_PORT (default 7791) and write .rulebook/meko.json
+#   bin/meko-local stop | status | token-file | ui
+#
+# Nothing is installed system-wide: no login service, no `meko agent connect` (which would edit
+# your global Claude Code / Codex config). Rulebook connects agents per run instead.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VERSION="${MEKO_VERSION:-1.20261126.1}"
+DIR="${MEKO_DIR:-$ROOT/.meko}"
+PORT="${MEKO_PORT:-7791}"
+HOME_DIR="$DIR/home"
+BIN="$DIR/meko-$VERSION/bin/meko"
+
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) PLATFORM=linux-x64 ;;
+  Linux-aarch64) PLATFORM=linux-arm64 ;;
+  Darwin-arm64) PLATFORM=darwin-arm64 ;;
+  *) echo "Meko local builds exist for Linux x64/arm64 and Apple Silicon only" >&2; exit 1 ;;
+esac
+
+install() {
+  [ -x "$BIN" ] && { echo "Meko $VERSION already installed in $DIR"; return; }
+  mkdir -p "$DIR"
+  local tarball="meko-$VERSION-$PLATFORM.tar.gz" base="https://github.com/yugabyte/meko/releases/download/meko-v$VERSION"
+  curl -fsSL -o "$DIR/$tarball" "$base/$tarball"
+  curl -fsSL -o "$DIR/SHA256SUMS" "$base/SHA256SUMS"
+  (cd "$DIR" && grep " $tarball\$" SHA256SUMS | sha256sum -c -)
+  tar -xzf "$DIR/$tarball" -C "$DIR"
+  rm -f "$DIR/$tarball"
+  echo "Installed Meko $VERSION in $DIR"
+}
+
+write_config() {
+  mkdir -p "$ROOT/.rulebook"
+  printf '{"url":"http://127.0.0.1:%s/mcp","tokenFile":"%s"}\n' "$PORT" "$HOME_DIR/client.token" > "$ROOT/.rulebook/meko.json"
+}
+
+case "${1:-status}" in
+  install) install ;;
+  start)
+    install
+    mkdir -p "$HOME_DIR"
+    if curl -fs -o /dev/null "http://127.0.0.1:$PORT/"; then echo "Meko already running on $PORT"; else
+      MEKO_HOME="$HOME_DIR" nohup "$BIN" start --port "$PORT" --data-dir "$HOME_DIR" > "$HOME_DIR/start.log" 2>&1 &
+      for _ in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done
+      tail -n 12 "$HOME_DIR/start.log"
+    fi
+    write_config
+    echo "Agents: http://127.0.0.1:$PORT/mcp   Web UI: http://127.0.0.1:$PORT"
+    ;;
+  stop) MEKO_HOME="$HOME_DIR" "$BIN" stop 2>/dev/null || pkill -f "$BIN start --port $PORT" || true ;;
+  status) MEKO_HOME="$HOME_DIR" "$BIN" status 2>/dev/null || { curl -fs -o /dev/null "http://127.0.0.1:$PORT/" && echo "running on $PORT" || echo "not running"; } ;;
+  token-file) echo "$HOME_DIR/client.token" ;;
+  ui) echo "http://127.0.0.1:$PORT" ;;
+  cloud-link) MEKO_HOME="$HOME_DIR" "$BIN" cloud-link --no-browser ;;
+  *) sed -n '2,10p' "$0"; exit 1 ;;
+esac

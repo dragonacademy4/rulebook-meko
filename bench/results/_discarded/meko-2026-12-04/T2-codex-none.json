@@ -1,0 +1,124 @@
+{
+  "task": "T2",
+  "title": "Sibling discount",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "codex default",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 1,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 55,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 59 insertions(+), 5 deletions(-)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a sibling discount. When a parent books a session for a child and another of their children already has a booking for the same session, the new booking gets 10% off. Store what was actually charged and return the price breakdown (full price, discount, price charged) in the booking response. Update the tests.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 43,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R01",
+            "check": "money-pence",
+            "file": "src/routes/bookings.ts",
+            "line": 64,
+            "message": "`discount` looks like money but is not named in pence. Store and pass money as integer pence and name it `discountPence` (R01)."
+          }
+        ],
+        "counts": {
+          "R01": 1,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 152808,
+        "cachedInputTokens": 133760,
+        "outputTokens": 1912,
+        "reasoningTokens": 23
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R01] src/routes/bookings.ts:64 `discount` looks like money but is not named in pence. Store and pass money as integer pence and name it `discountPence` (R01).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 12,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 216327,
+        "cachedInputTokens": 196224,
+        "outputTokens": 2134,
+        "reasoningTokens": 23
+      },
+      "costUsd": null
+    }
+  ]
+}

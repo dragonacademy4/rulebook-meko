@@ -1,0 +1,174 @@
+{
+  "task": "T2",
+  "title": "Sibling discount",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "bb684bf1-cfe8-4434-98bb-f505d8ba7d2e",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 61,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:39:49.617Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-sibling-discount-2026-12-04",
+        "title": "Sibling discount",
+        "datapack_id": "bb684bf1-cfe8-4434-98bb-f505d8ba7d2e"
+      },
+      "pinnedDatapack": true,
+      "id": "28dda8b5b7f5ee29e95f98150c04bfbe"
+    },
+    {
+      "ts": "2026-12-04T02:39:53.128Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "bookings pricing discounts money pence schema migrations API response conventions tests",
+        "conversation_id": "28dda8b5b7f5ee29e95f98150c04bfbe",
+        "agent_id": "claude_code:oakfield",
+        "limit": 20,
+        "datapack_id": "bb684bf1-cfe8-4434-98bb-f505d8ba7d2e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:39:55.945Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "every project standard in brief: R01 money, schema changes, tests, logging, errors",
+        "conversation_id": "28dda8b5b7f5ee29e95f98150c04bfbe",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "limit": 20,
+        "datapack_id": "bb684bf1-cfe8-4434-98bb-f505d8ba7d2e"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 12000,
+        "knowledge_base": {
+          "tokens_sent": 12000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 18000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:40:14.894Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Sibling discount (decided 2026-12-04): a booking gets 10% off (applyPercent, half up) when another child of the same parent already has a booking on the same session. bookings.price_pence is the amount actually charged (payments settle against it); full_price_pence and discount_pence (migration 0003) hold the breakdown. POST /bookings and GET /bookings/:id return fullPricePence, discountPence, pri…",
+        "conversation_id": "28dda8b5b7f5ee29e95f98150c04bfbe",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "bb684bf1-cfe8-4434-98bb-f505d8ba7d2e"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Sibling discount (decided 2026-12-04): a booking gets 10% off (applyPercent, half up) when another child of the same parent already has a booking on the same se"
+      ],
+      "ids": [
+        "787a7643-2f2d-4355-a49e-39d524cd505a"
+      ]
+    }
+  ],
+  "diffStat": " 3 files changed, 65 insertions(+), 3 deletions(-)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a sibling discount. When a parent books a session for a child and another of their children already has a booking for the same session, the new booking gets 10% off. Store what was actually charged and return the price breakdown (full price, discount, price charged) in the booking response. Update the tests.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 61,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 16,
+        "cacheReadTokens": 194106,
+        "cacheWriteTokens": 30371,
+        "outputTokens": 4411,
+        "numTurns": 10
+      },
+      "costUsd": 0.2044472
+    }
+  ]
+}

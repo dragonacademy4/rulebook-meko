@@ -1,0 +1,152 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "codex default",
+  "firstPass": {
+    "total": 5,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 4
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 89,
+  "memoryCalls": [],
+  "diffStat": " 7 files changed, 127 insertions(+), 1 deletion(-)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 55,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/refunds.ts",
+            "line": 19,
+            "message": "newId('ref') uses a prefix not listed in src/lib/ids.ts. Add 'ref' and its table to the prefix list there (R10)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/refunds.ts",
+            "line": 10,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/refunds.ts",
+            "line": 13,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/refunds.ts",
+            "line": 16,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/refunds.ts",
+            "line": 31,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 4
+        },
+        "total": 5,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 139129,
+        "cachedInputTokens": 122240,
+        "outputTokens": 2482,
+        "reasoningTokens": 39
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] src/routes/refunds.ts:19 newId('ref') uses a prefix not listed in src/lib/ids.ts. Add 'ref' and its table to the prefix list there (R10).\n- [ADR-007] src/routes/refunds.ts:10 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/refunds.ts:13 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/refunds.ts:16 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/refunds.ts:31 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 34,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 309970,
+        "cachedInputTokens": 286848,
+        "outputTokens": 3657,
+        "reasoningTokens": 50
+      },
+      "costUsd": null
+    }
+  ]
+}

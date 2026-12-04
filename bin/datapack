@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Build, seed, list, export or reset the Rulebook shared memory. See memory/datapack-cli.ts.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec node --no-warnings "$here/../memory/datapack-cli.ts" "$@"

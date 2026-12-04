@@ -1,0 +1,207 @@
+{
+  "task": "T1",
+  "title": "Waitlist for full sessions",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "2d1567ef-4431-4383-a294-7f10be2058d0",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 64,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:38:42.381Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-waitlist-2026-12-04",
+        "title": "Add waitlist",
+        "datapack_id": "2d1567ef-4431-4383-a294-7f10be2058d0"
+      },
+      "pinnedDatapack": true,
+      "id": "fd681670238c95350871a13cf70bbf86"
+    },
+    {
+      "ts": "2026-12-04T02:38:45.443Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "waitlist, bookings, new endpoints, migrations, error responses, privacy of children and parents data",
+        "conversation_id": "fd681670238c95350871a13cf70bbf86",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "2d1567ef-4431-4383-a294-7f10be2058d0"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R08-store-the-minimum-about-children",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:38:45.936Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "coding standards, testing conventions, ids, logging, route registration",
+        "conversation_id": "fd681670238c95350871a13cf70bbf86",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "2d1567ef-4431-4383-a294-7f10be2058d0"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:38:48.643Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview every project standard in brief",
+        "conversation_id": "fd681670238c95350871a13cf70bbf86",
+        "agent_id": "claude_code:oakfield",
+        "limit": 15,
+        "datapack_id": "2d1567ef-4431-4383-a294-7f10be2058d0"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 15000,
+        "knowledge_base": {
+          "tokens_sent": 15000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 15000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:38:51.560Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 problem.ts sendProblem create it with exactly",
+        "conversation_id": "fd681670238c95350871a13cf70bbf86",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "limit": 5,
+        "datapack_id": "2d1567ef-4431-4383-a294-7f10be2058d0"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 167 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a waitlist. When a session is full, a parent should be able to put a child on the waitlist for it, see the waitlist for a session in order, and get a clear error if the child is already booked or already waiting. Add whatever endpoints, storage and tests you need.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 64,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 16,
+        "cacheReadTokens": 200021,
+        "cacheWriteTokens": 37817,
+        "outputTokens": 5850,
+        "numTurns": 12
+      },
+      "costUsd": 0.2498042
+    }
+  ]
+}

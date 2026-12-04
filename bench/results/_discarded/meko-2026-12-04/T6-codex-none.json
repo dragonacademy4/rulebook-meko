@@ -1,0 +1,159 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "codex default",
+  "firstPass": {
+    "total": 6,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 5
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 75,
+  "memoryCalls": [],
+  "diffStat": " 7 files changed, 93 insertions(+), 1 deletion(-)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 52,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "migrations/0003_parent_contact_audit.sql",
+            "line": 2,
+            "message": "INTEGER PRIMARY KEY in a new migration. IDs are TEXT PRIMARY KEY filled by newId(prefix) from src/lib/ids.ts (R10)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/parents.ts",
+            "line": 39,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/parents.ts",
+            "line": 41,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/parents.ts",
+            "line": 42,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/parents.ts",
+            "line": 43,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/parents.ts",
+            "line": 69,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 5
+        },
+        "total": 6,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 139357,
+        "cachedInputTokens": 129280,
+        "outputTokens": 2412,
+        "reasoningTokens": 103
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] migrations/0003_parent_contact_audit.sql:2 INTEGER PRIMARY KEY in a new migration. IDs are TEXT PRIMARY KEY filled by newId(prefix) from src/lib/ids.ts (R10).\n- [ADR-007] src/routes/parents.ts:39 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/parents.ts:41 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/parents.ts:42 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/parents.ts:43 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/parents.ts:69 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 23,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 232895,
+        "cachedInputTokens": 218880,
+        "outputTokens": 3237,
+        "reasoningTokens": 124
+      },
+      "costUsd": null
+    }
+  ]
+}

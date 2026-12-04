@@ -1,0 +1,126 @@
+{
+  "task": "T4",
+  "title": "Booking confirmation message",
+  "agent": "claude",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 1
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 37,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 49 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an endpoint that returns the text of the booking confirmation message we send to parents, e.g. \"Hi Sam, Ava is booked on Mini Movers on <date> at <time>. Price: <price>. See you there!\" (use the parent's and child's first names). Return it as JSON with the message and the booking id. It should 404 nicely for unknown bookings.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 20,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/bookings.ts",
+            "line": 100,
+            "message": "New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 1
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 10,
+        "cacheReadTokens": 97499,
+        "cacheWriteTokens": 16554,
+        "outputTokens": 2185,
+        "numTurns": 5
+      },
+      "costUsd": 0.10758580000000001
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [ADR-007] src/routes/bookings.ts:100 New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 17,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 10,
+        "cacheReadTokens": 111794,
+        "cacheWriteTokens": 2913,
+        "outputTokens": 1795,
+        "numTurns": 4
+      },
+      "costUsd": 0.1595666
+    }
+  ]
+}

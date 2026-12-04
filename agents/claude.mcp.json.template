@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "rulebook": {
+      "command": "node",
+      "args": ["--no-warnings", "<ABS>/memory/mcp-server.ts"],
+      "env": {
+        "RULEBOOK_MEMORY_BACKEND": "local",
+        "RULEBOOK_MEMORY_DB": "<ABS>/.rulebook/memory.db",
+        "RULEBOOK_MEMORY_LOG": "<ABS>/.rulebook/memory-calls.jsonl",
+        "RULEBOOK_AGENT": "claude-code"
+      }
+    }
+  }
+}

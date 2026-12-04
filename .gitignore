@@ -1,0 +1,10 @@
+node_modules/
+.rulebook/
+app/data/
+bench/work/
+*.log
+!bench/results/**/*.log
+!demo/output/**/*.log
+.meko/
+demo/output/**/*.db
+demo/output/**/*.bundle.tmp

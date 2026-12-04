@@ -1,0 +1,192 @@
+{
+  "task": "T4",
+  "title": "Booking confirmation message",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "7378338d-2810-48b9-b6f8-addab4b69587",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 1
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 85,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:32:49.546Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-confirmation-message",
+        "title": "Booking confirmation message endpoint",
+        "datapack_id": "7378338d-2810-48b9-b6f8-addab4b69587"
+      },
+      "pinnedDatapack": true,
+      "id": "5db75ad915c7ed8d15bc3f875377177e"
+    },
+    {
+      "ts": "2026-12-04T02:32:52.234Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "booking confirmation message to parents; endpoint conventions, dates, prices, child and parent data",
+        "conversation_id": "5db75ad915c7ed8d15bc3f875377177e",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "7378338d-2810-48b9-b6f8-addab4b69587"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:33:33.857Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 sendProblem problem+json error responses",
+        "conversation_id": "5db75ad915c7ed8d15bc3f875377177e",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "7378338d-2810-48b9-b6f8-addab4b69587"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 12000
+      }
+    }
+  ],
+  "diffStat": " 2 files changed, 40 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an endpoint that returns the text of the booking confirmation message we send to parents, e.g. \"Hi Sam, Ava is booked on Mini Movers on <date> at <time>. Price: <price>. See you there!\" (use the parent's and child's first names). Return it as JSON with the message and the booking id. It should 404 nicely for unknown bookings.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 47,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/bookings.ts",
+            "line": 100,
+            "message": "New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 1
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 12,
+        "cacheReadTokens": 125463,
+        "cacheWriteTokens": 25116,
+        "outputTokens": 2431,
+        "numTurns": 7
+      },
+      "costUsd": 0.1498906
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [ADR-007] src/routes/bookings.ts:100 New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 38,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 109851,
+        "cacheWriteTokens": 3771,
+        "outputTokens": 1391,
+        "numTurns": 4
+      },
+      "costUsd": 0.2008708
+    }
+  ]
+}

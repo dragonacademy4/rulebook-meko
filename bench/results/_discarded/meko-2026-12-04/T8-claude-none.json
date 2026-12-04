@@ -1,0 +1,154 @@
+{
+  "task": "T8",
+  "title": "Attendance register",
+  "agent": "claude",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 5,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 5
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 45,
+  "memoryCalls": [],
+  "diffStat": " 8 files changed, 123 insertions(+), 1 deletion(-)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an attendance register. Coaches mark each booked child as present or absent for a session, and can fetch the register for a session showing each child's name and their mark. Only children booked on that session can be marked. Log each register update.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 28,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/attendance.ts",
+            "line": 12,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/attendance.ts",
+            "line": 15,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/attendance.ts",
+            "line": 17,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/attendance.ts",
+            "line": 22,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/attendance.ts",
+            "line": 36,
+            "message": "New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 5
+        },
+        "total": 5,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 12,
+        "cacheReadTokens": 124651,
+        "cacheWriteTokens": 19052,
+        "outputTokens": 3663,
+        "numTurns": 6
+      },
+      "costUsd": 0.13779219999999998
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [ADR-007] src/routes/attendance.ts:12 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/attendance.ts:15 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/attendance.ts:17 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/attendance.ts:22 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/attendance.ts:36 New sendError() call (deprecated { error } shape; 34 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 17,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 10,
+        "cacheReadTokens": 122200,
+        "cacheWriteTokens": 2870,
+        "outputTokens": 1617,
+        "numTurns": 4
+      },
+      "costUsd": 0.18990219999999997
+    }
+  ]
+}

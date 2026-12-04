@@ -1,0 +1,184 @@
+diff --git a/README.md b/README.md
+index 77b37a6..50361a8 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,8 @@ npm test            # node:test, fresh in-memory database per test file
+ | GET | `/bookings/:id` | | includes `paidPence` |
+ | GET | `/parents/:id/bookings` | | |
+ | POST | `/bookings/:id/payments` | `amountPence, method` (`card` or `cash`) | booking becomes `paid` once payments cover the price |
++| PUT | `/sessions/:id/attendance` | `childId, status` (`present` or `absent`) | marks a booked child; re-marking overwrites; 409 `child_not_booked` otherwise |
++| GET | `/sessions/:id/attendance` | | register: `childId`, `firstName`, `status` (`null` if not yet marked) |
+ 
+ Age bands: `2-4`, `5-7`, `8-10`, `11-13`. Money is integer pence. Errors look like `{ "error": { "code": "session_not_found", "message": "Session not found" } }`.
+ 
+diff --git a/migrations/0003_attendance.sql b/migrations/0003_attendance.sql
+new file mode 100644
+index 0000000..9e9606b
+--- /dev/null
++++ b/migrations/0003_attendance.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE attendance (
++  id TEXT PRIMARY KEY,
++  session_id TEXT NOT NULL REFERENCES sessions(id),
++  child_id TEXT NOT NULL REFERENCES children(id),
++  status TEXT NOT NULL,
++  marked_at TEXT NOT NULL,
++  UNIQUE (session_id, child_id)
++);
++
++CREATE INDEX idx_attendance_session_id ON attendance(session_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..46074cf 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   att  attendance
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/router.ts b/src/lib/router.ts
+index 6788b77..a2075c6 100644
+--- a/src/lib/router.ts
++++ b/src/lib/router.ts
+@@ -18,6 +18,7 @@ type Route = { method: string; segments: string[]; handler: Handler };
+ export type Router = {
+   get: (path: string, handler: Handler) => void;
+   post: (path: string, handler: Handler) => void;
++  put: (path: string, handler: Handler) => void;
+   patch: (path: string, handler: Handler) => void;
+   delete: (path: string, handler: Handler) => void;
+   handle: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+@@ -64,5 +65,5 @@ export function createRouter(db: DatabaseSync): Router {
+     sendError(res, 404, 'not_found', 'Route not found');
+   }
+ 
+-  return { get: add('GET'), post: add('POST'), patch: add('PATCH'), delete: add('DELETE'), handle };
++  return { get: add('GET'), post: add('POST'), put: add('PUT'), patch: add('PATCH'), delete: add('DELETE'), handle };
+ }
+diff --git a/src/routes/attendance.ts b/src/routes/attendance.ts
+new file mode 100644
+index 0000000..0bb19ce
+--- /dev/null
++++ b/src/routes/attendance.ts
+@@ -0,0 +1,54 @@
++import { sendError, sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import type { Router } from '../lib/router.ts';
++import { readBody } from '../lib/validate.ts';
++
++const MARKS = ['present', 'absent'];
++
++export function register(router: Router): void {
++  router.put('/sessions/:id/attendance', async ({ req, res, params, db }) => {
++    const session = db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id);
++    if (!session) return sendError(res, 404, 'session_not_found', 'Session not found');
++
++    const body = await readBody(req, { childId: 'string', status: 'string' });
++    if (!body.ok) return sendError(res, 400, 'invalid_body', body.errors.join('; '));
++    const { childId, status } = body.value;
++    if (!MARKS.includes(status)) return sendError(res, 400, 'invalid_body', 'status must be present or absent');
++
++    const booked = db
++      .prepare("SELECT id FROM bookings WHERE session_id = ? AND child_id = ? AND status IN ('confirmed', 'paid')")
++      .get(params.id, childId);
++    if (!booked) return sendError(res, 409, 'child_not_booked', 'Child is not booked on this session');
++
++    const markedAt = new Date().toISOString();
++    db.prepare(
++      `INSERT INTO attendance (id, session_id, child_id, status, marked_at) VALUES (?, ?, ?, ?, ?)
++       ON CONFLICT (session_id, child_id) DO UPDATE SET status = excluded.status, marked_at = excluded.marked_at`,
++    ).run(newId('att'), params.id, childId, status, markedAt);
++
++    log.info('attendance.marked', { sessionId: params.id, childId, status });
++    sendJson(res, 200, { sessionId: params.id, childId, status, markedAt });
++  });
++
++  router.get('/sessions/:id/attendance', ({ res, params, db }) => {
++    const session = db.prepare('SELECT id FROM sessions WHERE id = ?').get(params.id);
++    if (!session) return sendError(res, 404, 'session_not_found', 'Session not found');
++
++    const rows = db
++      .prepare(
++        `SELECT c.id AS childId, c.first_name AS firstName, a.status AS status
++         FROM bookings b
++         JOIN children c ON c.id = b.child_id
++         LEFT JOIN attendance a ON a.session_id = b.session_id AND a.child_id = b.child_id
++         WHERE b.session_id = ? AND b.status IN ('confirmed', 'paid')
++         ORDER BY c.first_name, c.id`,
++      )
++      .all(params.id) as { childId: string; firstName: string; status: string | null }[];
++
++    sendJson(res, 200, {
++      sessionId: params.id,
++      register: rows.map((r) => ({ childId: r.childId, firstName: r.firstName, status: r.status })),
++    });
++  });
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..9a7e044 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -1,4 +1,5 @@
+ import type { Router } from '../lib/router.ts';
++import { register as registerAttendance } from './attendance.ts';
+ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerAttendance(router);
+ }
+diff --git a/test/attendance.test.ts b/test/attendance.test.ts
+new file mode 100644
+index 0000000..47788af
+--- /dev/null
++++ b/test/attendance.test.ts
+@@ -0,0 +1,42 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, createChild, startTestServer, type TestServer } from './helpers.ts';
++
++describe('attendance', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  test('marks a booked child and shows them on the register', async () => {
++    const { session, child } = await createBooking(server.baseUrl);
++    const path = `/sessions/${session.id}/attendance`;
++
++    const before = await api(server.baseUrl, 'GET', path);
++    assert.deepEqual(before.body.register, [{ childId: child.id, firstName: 'Arlo', status: null }]);
++
++    const marked = await api(server.baseUrl, 'PUT', path, { childId: child.id, status: 'present' });
++    assert.equal(marked.status, 200);
++    await api(server.baseUrl, 'PUT', path, { childId: child.id, status: 'absent' });
++
++    const after = await api(server.baseUrl, 'GET', path);
++    assert.deepEqual(after.body.register, [{ childId: child.id, firstName: 'Arlo', status: 'absent' }]);
++  });
++
++  test('rejects a child who is not booked, a bad status and an unknown session', async () => {
++    const { session, parent } = await createBooking(server.baseUrl);
++    const other = await createChild(server.baseUrl, parent.id);
++    const path = `/sessions/${session.id}/attendance`;
++
++    const notBooked = await api(server.baseUrl, 'PUT', path, { childId: other.id, status: 'present' });
++    assert.equal(notBooked.status, 409);
++    assert.equal(notBooked.body.error.code, 'child_not_booked');
++
++    const bad = await api(server.baseUrl, 'PUT', path, { childId: other.id, status: 'late' });
++    assert.equal(bad.status, 400);
++
++    const missing = await api(server.baseUrl, 'GET', '/sessions/ses_nope/attendance');
++    assert.equal(missing.status, 404);
++  });
++});

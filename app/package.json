@@ -1,0 +1,15 @@
+{
+  "name": "oakfield-kids-club",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Booking API for Oakfield Kids Club (invented sample service).",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/main.ts",
+    "test": "node --no-warnings --test test/*.test.ts",
+    "seed": "node --no-warnings src/seed.ts"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "runId": "smoke-1",
+  "startedAt": "2026-12-04T02:32:15.218Z",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "conditions": [
+    "memory"
+  ],
+  "tasks": [
+    "T4"
+  ],
+  "maxRework": 1,
+  "backend": "meko",
+  "claudeModel": "claude-sonnet-5-5",
+  "codexModel": "codex default",
+  "concurrency": 2,
+  "timeoutMin": 15,
+  "versions": {
+    "claude": "2.1.285 (Claude Code)",
+    "codex": "codex-cli 0.160.1",
+    "node": "v22.23.3"
+  },
+  "meko": {
+    "url": "http://127.0.0.1:7791/mcp",
+    "server": {
+      "name": "Meko",
+      "version": "1.20261126.1"
+    }
+  },
+  "finishedAt": "2026-12-04T02:33:44.940Z"
+}

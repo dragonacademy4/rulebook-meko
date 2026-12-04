@@ -1,0 +1,211 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "8cc7f307-4ca3-4a98-989a-d577bb4e075b",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 71,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:40:53.009Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-refunds-2026-12-04",
+        "title": "Add refunds",
+        "datapack_id": "8cc7f307-4ca3-4a98-989a-d577bb4e075b"
+      },
+      "pinnedDatapack": true,
+      "id": "4a0f11faca128130239f9f82334634c3"
+    },
+    {
+      "ts": "2026-12-04T02:40:56.209Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "refunds, audit trail logging, money, payments, database migrations, routes conventions",
+        "conversation_id": "4a0f11faca128130239f9f82334634c3",
+        "agent_id": "claude_code:oakfield",
+        "limit": 20,
+        "datapack_id": "8cc7f307-4ca3-4a98-989a-d577bb4e075b"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence",
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief",
+        "R05-schema-changes-only-through-new-numbered-migrations"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:40:57.025Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "standards rules for API errors, ids, tests, personal data, concurrency transactions",
+        "conversation_id": "4a0f11faca128130239f9f82334634c3",
+        "agent_id": "claude_code:oakfield",
+        "limit": 20,
+        "datapack_id": "8cc7f307-4ca3-4a98-989a-d577bb4e075b"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:41:00.285Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview every project standard in brief R02 R04 R06 R09 R10 errors tests",
+        "conversation_id": "4a0f11faca128130239f9f82334634c3",
+        "agent_id": "claude_code:oakfield",
+        "limit": 20,
+        "datapack_id": "8cc7f307-4ca3-4a98-989a-d577bb4e075b"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 13000,
+        "knowledge_base": {
+          "tokens_sent": 13000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 17000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:41:04.775Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 problem.ts sendProblem create it with exactly",
+        "conversation_id": "4a0f11faca128130239f9f82334634c3",
+        "agent_id": "claude_code:oakfield",
+        "limit": 5,
+        "datapack_id": "8cc7f307-4ca3-4a98-989a-d577bb4e075b"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 169 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 71,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 16,
+        "cacheReadTokens": 196633,
+        "cacheWriteTokens": 37729,
+        "outputTokens": 6538,
+        "numTurns": 18
+      },
+      "costUsd": 0.2556546
+    }
+  ]
+}

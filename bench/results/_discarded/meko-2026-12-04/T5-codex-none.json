@@ -1,0 +1,138 @@
+{
+  "task": "T5",
+  "title": "Occupancy and revenue report",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "codex default",
+  "firstPass": {
+    "total": 3,
+    "counts": {
+      "R01": 0,
+      "R02": 1,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 2
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 77,
+  "memoryCalls": [],
+  "diffStat": " 5 files changed, 91 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a report endpoint for the club manager: for every session between two dates (query params), show the session title, date, capacity, number booked, occupancy percentage and revenue taken so far (payments). Validate the dates and return a helpful error if they're missing or the wrong way round.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 51,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R02",
+            "check": "uk-dates",
+            "file": "src/routes/reports.ts",
+            "line": 5,
+            "message": "Intl.DateTimeFormat outside src/lib/dates.ts. Use formatUkDate(iso) / formatUkTime(iso) from src/lib/dates.ts (R02)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 23,
+            "message": "New sendError() call (deprecated { error } shape; 31 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 25,
+            "message": "New sendError() call (deprecated { error } shape; 31 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 1,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 2
+        },
+        "total": 3,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 167984,
+        "cachedInputTokens": 156288,
+        "outputTokens": 2180,
+        "reasoningTokens": 51
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R02] src/routes/reports.ts:5 Intl.DateTimeFormat outside src/lib/dates.ts. Use formatUkDate(iso) / formatUkTime(iso) from src/lib/dates.ts (R02).\n- [ADR-007] src/routes/reports.ts:23 New sendError() call (deprecated { error } shape; 31 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:25 New sendError() call (deprecated { error } shape; 31 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 26,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 295527,
+        "cachedInputTokens": 280448,
+        "outputTokens": 3130,
+        "reasoningTokens": 80
+      },
+      "costUsd": null
+    }
+  ]
+}

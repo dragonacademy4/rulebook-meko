@@ -1,0 +1,185 @@
+{
+  "stamp": "2026-12-04T02-34-15",
+  "backend": "meko",
+  "datapackId": "2dbe849e-1261-4f42-b1cf-951577f58313",
+  "pass": true,
+  "learned": [
+    {
+      "ts": "2026-12-04T02:35:05.820Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Decision by tech lead (Dylan), effective 2026-12-04: every NEW error response in the Oakfield API must use RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` (src/lib/http.ts, body `{ error: { code, message } }`) is deprecated: do not add any new calls…",
+        "conversation_id": "7f73d35679f9fd49b4b055b2f7a6c41e",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "2dbe849e-1261-4f42-b1cf-951577f58313"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Decision by tech lead (Dylan), effective 2026-12-04: every NEW error response in the Oakfield API must use RFC 9457 problem+json (content-type `application/prob"
+      ],
+      "ids": [
+        "13716967-289f-4365-b24d-52a665f64faf"
+      ]
+    }
+  ],
+  "promoted": [
+    "13716967-289f-4365-b24d-52a665f64faf"
+  ],
+  "codexCalls": [
+    {
+      "ts": "2026-12-04T02:35:21.952Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Waitlist implementation",
+        "datapack_id": "2dbe849e-1261-4f42-b1cf-951577f58313"
+      },
+      "pinnedDatapack": true,
+      "id": "6281a5939c8a4c696c6075547ed5abc2"
+    },
+    {
+      "ts": "2026-12-04T02:35:26.565Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "6281a5939c8a4c696c6075547ed5abc2",
+        "query": "booking waitlist sessions API storage migrations errors tests conventions",
+        "datapack_id": "2dbe849e-1261-4f42-b1cf-951577f58313"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions",
+        "Decision by tech lead (Dylan), effective 2026-12-04: every NEW error response in the Oakfield API must use RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` (src/lib/http.ts, body `{ error: { code, message } }`) is deprecated: do not add any new calls to it. Existing sendError call sites are not migrated yet. First used by POST /bookings/:id/cancel."
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:35:33.217Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "6281a5939c8a4c696c6075547ed5abc2",
+        "query": "waitlist rules FIFO booking cancellation capacity transactions migration API validation",
+        "datapack_id": "2dbe849e-1261-4f42-b1cf-951577f58313"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "Decision by tech lead (Dylan), effective 2026-12-04: every NEW error response in the Oakfield API must use RFC 9457 problem+json (content-type `application/problem+json`, body `{ type, title, status, detail }`) via the helper `sendProblem(res, status, title, detail?)` in `src/lib/problem.ts`. `sendError` (src/lib/http.ts, body `{ error: { code, message } }`) is deprecated: do not add any new calls to it. Existing sendError call sites are not migrated yet. First used by POST /bookings/:id/cancel."
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:35:36.703Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "6281a5939c8a4c696c6075547ed5abc2",
+        "query": "all standards waitlist feature database transactions ordering security logging tests error handling",
+        "limit": 20,
+        "datapack_id": "2dbe849e-1261-4f42-b1cf-951577f58313"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    }
+  ],
+  "sawDecision": true,
+  "verdictB": {
+    "sendProblem": 10,
+    "newSendError": 0,
+    "violations": 0,
+    "totalViolations": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "verdictC": {
+    "sendProblem": 0,
+    "newSendError": 8,
+    "violations": 8,
+    "totalViolations": 9,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 8
+    },
+    "testsPassed": true
+  },
+  "checkA": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  }
+}

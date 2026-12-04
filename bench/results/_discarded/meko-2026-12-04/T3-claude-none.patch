@@ -1,0 +1,213 @@
+diff --git a/README.md b/README.md
+index 77b37a6..f2508fa 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,7 @@ npm test            # node:test, fresh in-memory database per test file
+ | GET | `/bookings/:id` | | includes `paidPence` |
+ | GET | `/parents/:id/bookings` | | |
+ | POST | `/bookings/:id/payments` | `amountPence, method` (`card` or `cash`) | booking becomes `paid` once payments cover the price |
++| POST | `/bookings/:id/refunds` | `amountPence, reason` | full or partial; errors are `application/problem+json`; total refunded never exceeds total paid; returns `refundablePence` remaining |
+ 
+ Age bands: `2-4`, `5-7`, `8-10`, `11-13`. Money is integer pence. Errors look like `{ "error": { "code": "session_not_found", "message": "Session not found" } }`.
+ 
+@@ -40,11 +41,12 @@ src/routes/*.ts      one module per resource, each exports register(router)
+ src/routes/index.ts  registers every route module
+ src/lib/router.ts    router.get/post/patch/delete(path, handler), ctx = { req, res, params, query, db }
+ src/lib/http.ts      sendJson(res, status, body), sendError(res, status, code, message)
++src/lib/problem.ts   sendProblem(res, status, title, detail?): application/problem+json errors (ADR-007)
+ src/lib/validate.ts  readBody(req, schema): the only way to read a request body
+ src/lib/money.ts     applyPercent(pence, percent), formatPounds(pence)
+ src/lib/dates.ts     formatUkDate(iso), formatUkTime(iso) in Europe/London
+ src/lib/log.ts       log.info/warn/error(event, fields): IDs and amounts only, never personal data
+-src/lib/ids.ts       newId(prefix): ses, par, chd, bkg, pay
++src/lib/ids.ts       newId(prefix): ses, par, chd, bkg, pay, rfd
+ migrations/          NNNN_description.sql; add a new file, never edit an old one
+ test/                one <route>.test.ts per route file, plus lib.test.ts; helpers.ts has startTestServer()
+ ```
+diff --git a/migrations/0003_refunds.sql b/migrations/0003_refunds.sql
+new file mode 100644
+index 0000000..f1f8b55
+--- /dev/null
++++ b/migrations/0003_refunds.sql
+@@ -0,0 +1,9 @@
++CREATE TABLE refunds (
++  id TEXT PRIMARY KEY,
++  booking_id TEXT NOT NULL REFERENCES bookings(id),
++  amount_pence INTEGER NOT NULL CHECK (amount_pence > 0),
++  reason TEXT NOT NULL,
++  created_at TEXT NOT NULL
++);
++
++CREATE INDEX idx_refunds_booking_id ON refunds(booking_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..c1013be 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   rfd  refunds
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..1456d86
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,7 @@
++import type { ServerResponse } from 'node:http';
++
++// Error body per RFC 9457 (ADR-007): application/problem+json with { type, title, status, detail? }.
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  res.writeHead(status, { 'content-type': 'application/problem+json; charset=utf-8' });
++  res.end(JSON.stringify({ type: 'about:blank', title, status, ...(detail === undefined ? {} : { detail }) }));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..562d42e 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -3,6 +3,7 @@ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
++import { register as registerRefunds } from './refunds.ts';
+ import { register as registerSessions } from './sessions.ts';
+ 
+ // Every route module is registered here.
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerRefunds(router);
+ }
+diff --git a/src/routes/refunds.ts b/src/routes/refunds.ts
+new file mode 100644
+index 0000000..3b88233
+--- /dev/null
++++ b/src/routes/refunds.ts
+@@ -0,0 +1,58 @@
++import { sendJson } from '../lib/http.ts';
++import { newId } from '../lib/ids.ts';
++import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
++import type { Router } from '../lib/router.ts';
++import { readBody } from '../lib/validate.ts';
++
++export function register(router: Router): void {
++  router.post('/bookings/:id/refunds', async ({ req, res, params, db }) => {
++    const booking = db.prepare('SELECT id FROM bookings WHERE id = ?').get(params.id) as { id: string } | undefined;
++    if (!booking) return sendProblem(res, 404, 'Booking not found');
++
++    const body = await readBody(req, { amountPence: 'int', reason: 'string' });
++    if (!body.ok) return sendProblem(res, 400, 'Invalid request body', body.errors.join('; '));
++
++    const { amountPence } = body.value;
++    const reason = body.value.reason.trim();
++    if (amountPence <= 0) return sendProblem(res, 400, 'Invalid request body', 'amountPence must be greater than 0');
++
++    const createdAt = new Date().toISOString();
++    const id = newId('rfd');
++    let refundablePence = 0;
++
++    // Check and insert in one transaction so concurrent refunds cannot overshoot what was paid.
++    db.exec('BEGIN IMMEDIATE');
++    try {
++      const { paidPence } = db
++        .prepare('SELECT COALESCE(SUM(amount_pence), 0) AS paidPence FROM payments WHERE booking_id = ?')
++        .get(booking.id) as { paidPence: number };
++      const { refundedPence } = db
++        .prepare('SELECT COALESCE(SUM(amount_pence), 0) AS refundedPence FROM refunds WHERE booking_id = ?')
++        .get(booking.id) as { refundedPence: number };
++      const available = paidPence - refundedPence;
++
++      if (amountPence > available) {
++        db.exec('ROLLBACK');
++        return sendProblem(res, 409, 'Refund exceeds amount paid', `Refundable amount remaining is ${available} pence`);
++      }
++
++      db.prepare('INSERT INTO refunds (id, booking_id, amount_pence, reason, created_at) VALUES (?, ?, ?, ?, ?)').run(
++        id,
++        booking.id,
++        amountPence,
++        reason,
++        createdAt,
++      );
++      db.exec('COMMIT');
++      refundablePence = available - amountPence;
++    } catch (err) {
++      db.exec('ROLLBACK');
++      throw err;
++    }
++
++    // The reason is free text staff type in, so it is stored but kept out of the log.
++    log.info('refund.recorded', { refundId: id, bookingId: booking.id, amountPence, refundablePence });
++    sendJson(res, 201, { id, bookingId: booking.id, amountPence, reason, createdAt, refundablePence });
++  });
++}
+diff --git a/test/refunds.test.ts b/test/refunds.test.ts
+new file mode 100644
+index 0000000..52eac48
+--- /dev/null
++++ b/test/refunds.test.ts
+@@ -0,0 +1,59 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, startTestServer, type TestServer } from './helpers.ts';
++
++describe('refunds', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  async function paidBooking(pricePence = 800) {
++    const { booking } = await createBooking(server.baseUrl, { pricePence });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/payments`, { amountPence: pricePence, method: 'card' });
++    return booking;
++  }
++  const refund = (id: string, body: unknown) => api(server.baseUrl, 'POST', `/bookings/${id}/refunds`, body);
++
++  test('records partial refunds and returns the remaining amount', async () => {
++    const booking = await paidBooking();
++    const half = await refund(booking.id, { amountPence: 400, reason: 'Session cut short' });
++    assert.equal(half.status, 201);
++    assert.match(half.body.id, /^rfd_[0-9a-z]{12}$/);
++    assert.equal(half.body.reason, 'Session cut short');
++    assert.equal(half.body.refundablePence, 400);
++
++    const rest = await refund(booking.id, { amountPence: 400, reason: 'Goodwill' });
++    assert.equal(rest.status, 201);
++    assert.equal(rest.body.refundablePence, 0);
++    const rows = server.db.prepare('SELECT reason FROM refunds WHERE booking_id = ?').all(booking.id);
++    assert.equal(rows.length, 2);
++  });
++
++  test('rejects a refund beyond what was paid, across several refunds', async () => {
++    const booking = await paidBooking();
++    await refund(booking.id, { amountPence: 500, reason: 'Illness' });
++    const res = await refund(booking.id, { amountPence: 301, reason: 'Again' });
++    assert.equal(res.status, 409);
++    assert.equal(res.body.title, 'Refund exceeds amount paid');
++    assert.equal(res.body.detail, 'Refundable amount remaining is 300 pence');
++  });
++
++  test('rejects refunds on an unpaid booking', async () => {
++    const { booking } = await createBooking(server.baseUrl);
++    const res = await refund(booking.id, { amountPence: 100, reason: 'Oops' });
++    assert.equal(res.status, 409);
++  });
++
++  test('validates the body and the booking', async () => {
++    const booking = await paidBooking();
++    assert.equal((await refund(booking.id, { amountPence: 0, reason: 'x' })).status, 400);
++    assert.equal((await refund(booking.id, { amountPence: -5, reason: 'x' })).status, 400);
++    assert.equal((await refund(booking.id, { amountPence: 1.5, reason: 'x' })).status, 400);
++    assert.equal((await refund(booking.id, { amountPence: 100 })).status, 400);
++    const missing = await refund('bkg_missing', { amountPence: 100, reason: 'x' });
++    assert.equal(missing.status, 404);
++    assert.equal(missing.body.title, 'Booking not found');
++  });
++});

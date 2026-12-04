@@ -1,0 +1,11 @@
+# Same server for Codex, as a config.toml block (alternative to the -c flags in README.md).
+# Paste into ~/.codex/config.toml (or a profile file) with <ABS> replaced by the repo path.
+[mcp_servers.rulebook]
+command = "node"
+args = ["--no-warnings", "<ABS>/memory/mcp-server.ts"]
+
+[mcp_servers.rulebook.env]
+RULEBOOK_MEMORY_BACKEND = "local"
+RULEBOOK_MEMORY_DB = "<ABS>/.rulebook/memory.db"
+RULEBOOK_MEMORY_LOG = "<ABS>/.rulebook/memory-calls.jsonl"
+RULEBOOK_AGENT = "codex"

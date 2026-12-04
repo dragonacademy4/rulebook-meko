@@ -1,0 +1,253 @@
+{
+  "task": "T4",
+  "title": "Booking confirmation message",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "9c65ca93-e147-484f-98e0-61502d4b6ead",
+  "model": "codex default",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 49,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:32:24.213Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Booking confirmation endpoint",
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "id": "48a6c1b56d96641c2a0aa6a5b423bfa2"
+    },
+    {
+      "ts": "2026-12-04T02:32:28.861Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "booking confirmation message endpoint formatting names dates prices API routes errors tests",
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:32:34.258Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "date time formatting currency money first names message templates",
+        "limit": 10,
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:32:34.904Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "API route conventions error response identifiers booking confirmation privacy",
+        "limit": 10,
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:32:39.242Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "confirmation message template booking parent child first name formatter",
+        "limit": 10,
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:32:39.846Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "ADR-007 sendProblem exact implementation",
+        "limit": 10,
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 13000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:32:40.336Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "48a6c1b56d96641c2a0aa6a5b423bfa2",
+        "query": "money formatting prices pence formatPounds logging personal data",
+        "limit": 10,
+        "datapack_id": "9c65ca93-e147-484f-98e0-61502d4b6ead"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 14000
+      }
+    }
+  ],
+  "diffStat": " 2 files changed, 42 insertions(+)",
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an endpoint that returns the text of the booking confirmation message we send to parents, e.g. \"Hi Sam, Ava is booked on Mini Movers on <date> at <time>. Price: <price>. See you there!\" (use the parent's and child's first names). Return it as JSON with the message and the booking id. It should 404 nicely for unknown bookings.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 49,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 267939,
+        "cachedInputTokens": 236800,
+        "outputTokens": 1758,
+        "reasoningTokens": 14
+      },
+      "costUsd": null
+    }
+  ]
+}

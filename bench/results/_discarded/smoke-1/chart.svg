@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="t">Standards violations on first attempt, with and without shared memory</title>
+<desc id="d">Claude Code, Shared memory: 1 violations over 1 tasks. Codex CLI, Shared memory: 0 violations over 1 tasks. Backend: meko.</desc>
+<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926}}</style>
+<rect width="720" height="400" fill="var(--surface-1)"/>
+<text x="64" y="28" font-size="17" font-weight="600" fill="var(--text-primary)">Rule violations on the first attempt</text>
+<text x="64" y="48" font-size="13" fill="var(--text-secondary)">1 feature tasks per bar · counted by checks/ · memory backend: meko</text>
+<rect x="581" y="54" width="12" height="12" rx="3" fill="var(--series-1)"/><text x="599" y="64" font-size="12" fill="var(--text-secondary)">Shared memory</text>
+<line x1="64" x2="696" y1="336" y2="336" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="340" font-size="11" text-anchor="end" fill="var(--text-secondary)">0</text>
+<line x1="64" x2="696" y1="284" y2="284" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="288" font-size="11" text-anchor="end" fill="var(--text-secondary)">1</text>
+<line x1="64" x2="696" y1="232" y2="232" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="236" font-size="11" text-anchor="end" fill="var(--text-secondary)">2</text>
+<line x1="64" x2="696" y1="180" y2="180" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="184" font-size="11" text-anchor="end" fill="var(--text-secondary)">3</text>
+<line x1="64" x2="696" y1="128" y2="128" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="132" font-size="11" text-anchor="end" fill="var(--text-secondary)">4</text>
+<line x1="64" x2="696" y1="76" y2="76" stroke="var(--grid)" stroke-width="1"/>
+<text x="56" y="80" font-size="11" text-anchor="end" fill="var(--text-secondary)">5</text>
+<g><title>Claude Code, Shared memory: 1 violations in 1 runs (clean first time 0/1)</title><path d="M186,336 V288 Q186,284 190,284 H254 Q258,284 258,288 V336 Z" fill="var(--series-1)"/><rect x="182" y="76" width="80" height="260" fill="transparent"/><text x="222" y="278" font-size="12" font-weight="600" text-anchor="middle" fill="var(--text-primary)">1</text></g>
+<text x="222" y="358" font-size="13" text-anchor="middle" fill="var(--text-primary)">Claude Code</text>
+<g><title>Codex CLI, Shared memory: 0 violations in 1 runs (clean first time 1/1)</title><rect x="498" y="76" width="80" height="260" fill="transparent"/><text x="538" y="330" font-size="12" font-weight="600" text-anchor="middle" fill="var(--text-primary)">0</text></g>
+<text x="538" y="358" font-size="13" text-anchor="middle" fill="var(--text-primary)">Codex CLI</text>
+<line x1="64" x2="696" y1="336" y2="336" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="64" y="386" font-size="11" fill="var(--text-secondary)">Source: bench/results/smoke-1 (raw JSON per run). Lower is better.</text>
+</svg>
