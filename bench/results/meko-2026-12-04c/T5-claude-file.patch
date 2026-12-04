@@ -1,0 +1,146 @@
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/routes/index.ts b/src/routes/index.ts
+index 7e30d1f..8c9b07e 100644
+--- a/src/routes/index.ts
++++ b/src/routes/index.ts
+@@ -3,6 +3,7 @@ import { register as registerBookings } from './bookings.ts';
+ import { register as registerChildren } from './children.ts';
+ import { register as registerParents } from './parents.ts';
+ import { register as registerPayments } from './payments.ts';
++import { register as registerReports } from './reports.ts';
+ import { register as registerSessions } from './sessions.ts';
+ 
+ // Every route module is registered here.
+@@ -12,4 +13,5 @@ export function registerRoutes(router: Router): void {
+   registerChildren(router);
+   registerBookings(router);
+   registerPayments(router);
++  registerReports(router);
+ }
+diff --git a/src/routes/reports.ts b/src/routes/reports.ts
+new file mode 100644
+index 0000000..48254e3
+--- /dev/null
++++ b/src/routes/reports.ts
+@@ -0,0 +1,63 @@
++import { sendJson } from '../lib/http.ts';
++import type { Router } from '../lib/router.ts';
++import { sendProblem } from '../lib/problem.ts';
++
++const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
++
++function isIsoDate(value: string): boolean {
++  return ISO_DATE.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
++}
++
++type ReportRow = {
++  id: string;
++  title: string;
++  starts_at: string;
++  capacity: number;
++  booked: number;
++  revenue_pence: number;
++};
++
++export function register(router: Router): void {
++  // Sessions starting on or between `from` and `to` (both inclusive, UTC days).
++  router.get('/reports/session-occupancy', ({ res, query, db }) => {
++    const { from, to } = query;
++    if (!from || !to) {
++      return sendProblem(res, 400, 'Missing date', 'Both from and to are required, as ISO dates such as from=2026-12-01&to=2026-12-31');
++    }
++    if (!isIsoDate(from) || !isIsoDate(to)) {
++      return sendProblem(res, 400, 'Invalid date', 'from and to must be real dates in the form YYYY-MM-DD, such as 2026-12-01');
++    }
++    if (from > to) {
++      return sendProblem(res, 400, 'Dates the wrong way round', `from (${from}) must not be after to (${to})`);
++    }
++
++    const end = new Date(`${to}T00:00:00Z`);
++    end.setUTCDate(end.getUTCDate() + 1);
++
++    const rows = db
++      .prepare(
++        `SELECT s.id, s.title, s.starts_at, s.capacity,
++          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.id AND b.status IN ('confirmed', 'paid')) AS booked,
++          (SELECT COALESCE(SUM(p.amount_pence), 0) FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE b.session_id = s.id) AS revenue_pence
++        FROM sessions s
++        WHERE s.starts_at >= ? AND s.starts_at < ?
++        ORDER BY s.starts_at`,
++      )
++      .all(`${from}T00:00:00Z`, end.toISOString()) as ReportRow[];
++
++    sendJson(res, 200, {
++      from,
++      to,
++      sessions: rows.map((r) => ({
++        sessionId: r.id,
++        title: r.title,
++        date: r.starts_at.slice(0, 10),
++        capacity: r.capacity,
++        booked: r.booked,
++        // Whole percent, rounded half up.
++        occupancyPercent: Math.floor((r.booked * 200 + r.capacity) / (r.capacity * 2)),
++        revenuePence: r.revenue_pence,
++      })),
++    });
++  });
++}
+diff --git a/test/reports.test.ts b/test/reports.test.ts
+new file mode 100644
+index 0000000..6615338
+--- /dev/null
++++ b/test/reports.test.ts
+@@ -0,0 +1,39 @@
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { api, createBooking, createSession, startTestServer, type TestServer } from './helpers.ts';
++
++describe('reports', () => {
++  let server: TestServer;
++  before(async () => {
++    server = await startTestServer();
++  });
++  after(() => server.close());
++
++  test('GET /reports/session-occupancy reports occupancy and revenue', async () => {
++    const { booking } = await createBooking(server.baseUrl, { capacity: 4, pricePence: 650 });
++    await api(server.baseUrl, 'POST', `/bookings/${booking.id}/payments`, { amountPence: 650, method: 'card' });
++    await createSession(server.baseUrl, { title: 'Out of range', startsAt: '2027-01-10T09:00:00Z' });
++
++    const res = await api(server.baseUrl, 'GET', '/reports/session-occupancy?from=2026-12-05&to=2026-12-05');
++    assert.equal(res.status, 200);
++    assert.equal(res.body.sessions.length, 1);
++    const row = res.body.sessions[0];
++    assert.equal(row.title, 'Mini Movers');
++    assert.equal(row.date, '2026-12-05');
++    assert.equal(row.capacity, 4);
++    assert.equal(row.booked, 1);
++    assert.equal(row.occupancyPercent, 25);
++    assert.equal(row.revenuePence, 650);
++  });
++
++  test('rejects missing, malformed and reversed dates', async () => {
++    const missing = await api(server.baseUrl, 'GET', '/reports/session-occupancy?from=2026-12-01');
++    assert.equal(missing.status, 400);
++    assert.match(missing.body.detail, /from and to are required/);
++    const bad = await api(server.baseUrl, 'GET', '/reports/session-occupancy?from=01/12/2026&to=2026-12-31');
++    assert.equal(bad.status, 400);
++    const reversed = await api(server.baseUrl, 'GET', '/reports/session-occupancy?from=2026-12-31&to=2026-12-01');
++    assert.equal(reversed.status, 400);
++    assert.equal(reversed.body.title, 'Dates the wrong way round');
++  });
++});

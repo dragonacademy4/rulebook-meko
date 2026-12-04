@@ -1,16 +1,25 @@
-// Turns one benchmark run (bench/results/<run>/*.json) into REPORT.md and chart.svg.
+// Turns benchmark runs (bench/results/<run>/*.json) into REPORT.md and chart.svg.
 // Only reads what bench/run.ts measured. Nothing here is typed in by hand.
 //
-//   node --no-warnings bench/report.ts <run-id>
+//   node --no-warnings bench/report.ts <run-id> [<more run ids>...] [--out <dir>]
+//
+// With several runs, results are pooled; memory runs that used datapack layout v2 are kept
+// as their own condition ("memory-v2"), so v1 and v2 are never mixed.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const runId = process.argv[2] ?? latestRun();
-const dir = join(ROOT, 'bench', 'results', runId);
-const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8'));
+const argv = process.argv.slice(2);
+const outIdx = argv.indexOf('--out');
+const outArg = outIdx >= 0 ? argv.splice(outIdx, 2)[1] : null;
+const runIds = argv.length ? argv : [latestRun()];
+const runId = runIds.join(' + ');
+const metas = runIds.map((id) => JSON.parse(readFileSync(join(ROOT, 'bench', 'results', id, 'meta.json'), 'utf8')));
+const meta = metas[0];
+const dir = outArg ? resolve(outArg) : join(ROOT, 'bench', 'results', runIds[0]);
+mkdirSync(dir, { recursive: true });
 
 interface Result {
   task: string; title: string; agent: string; condition: string; model: string; backend: string;
@@ -20,13 +29,19 @@ interface Result {
   turns: Array<{ usage: Record<string, number>; costUsd: number | null }>;
 }
 
-const results: Result[] = readdirSync(dir)
-  .filter((f) => /^T\d+-.+\.json$/.test(f))
-  .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+const results: Result[] = runIds.flatMap((id, i) => {
+  const d = join(ROOT, 'bench', 'results', id);
+  return readdirSync(d).filter((f) => /^T\d+-.+\.json$/.test(f)).map((f) => {
+    const r = JSON.parse(readFileSync(join(d, f), 'utf8'));
+    if (r.condition === 'memory' && metas[i].datapackLayout === 'v2') r.condition = 'memory-v2';
+    r.runId = id;
+    return r;
+  });
+});
 
 const agents = [...new Set(results.map((r) => r.agent))].sort();
-const conditions = ['none', 'file', 'memory'].filter((c) => results.some((r) => r.condition === c));
-const label: Record<string, string> = { none: 'No standards', file: 'Standards file in repo', memory: 'Shared Meko memory' };
+const conditions = ['none', 'file', 'memory', 'memory-v2'].filter((c) => results.some((r) => r.condition === c));
+const label: Record<string, string> = { none: 'No standards', file: 'Standards file in repo', memory: results.some((r) => r.condition === 'memory-v2') ? 'Shared Meko memory (v1)' : 'Shared Meko memory', 'memory-v2': 'Shared Meko memory (v2)' };
 const agentLabel: Record<string, string> = { claude: 'Claude Code', codex: 'Codex CLI' };
 
 interface Summary { distinctRules: number; firstPassNo007: number; leaks: number; runs: number; firstPass: number; final: number; cleanFirst: number; rework: number; restated: number; testsFirst: number; testsFinal: number; seconds: number; memoryCalls: number; inputTokens: number; outputTokens: number; costUsd: number; mekoSaved: number }
@@ -65,7 +80,8 @@ md.push(`# Benchmark run ${runId}`, '');
 md.push(`Backend for shared memory: **${meta.backend}**${meta.backend === 'local' ? ' (local SQLite MCP server, not Meko)' : ''}. ` +
   `Agents: ${meta.versions.claude} with model ${meta.claudeModel}; ${meta.versions.codex} with model ${meta.codexModel}. ` +
   `Up to ${meta.maxRework} rework turns per run. Started ${meta.startedAt}${meta.finishedAt ? `, finished ${meta.finishedAt}` : ' (unfinished)'}.`, '');
-md.push(`${results.length} runs found (expected ${meta.tasks.length * meta.agents.length * meta.conditions.length}).`, '');
+md.push(`${results.length} runs found (expected ${metas.reduce((n, m) => n + m.tasks.length * m.agents.length * m.conditions.length, 0)}). Git commit${metas.length > 1 ? 's' : ''}: ${metas.map((m) => `${(m.gitCommit ?? 'unknown').slice(0, 7)}${m.gitDirty ? ' (dirty)' : ''}`).join(', ')}. Codex default model: ${meta.codexDefaultModel ?? 'unknown'}. Datapack layout per run: ${metas.map((m, i) => `${runIds[i]}=${m.datapackLayout ?? 'v1'}`).join(', ')}.`, '');
+if (results.some((r) => r.condition === 'memory-v2')) md.push('**Memory v1 vs v2.** v1 loads the standards into the datapack\'s knowledge base only. v2, made after v1\'s results showed broad queries missing ADR-007, adds one short Meko memory per standard and one line in the project file asking agents to search once per topic. Both are reported, and v2 was run separately.', '');
 md.push('## Headline', '');
 md.push('Averages are per run (one run = one agent doing one feature task). Lower is better for violations.', '');
 md.push('| Agent | Condition | Runs | Violations per run, first attempt | ...excluding ADR-007 | Distinct rules broken per run | Clean first time | Rework turns | Rules restated | Violations left at end | Tests pass (final) | Memory tool calls | Agent time (min) |');
@@ -111,13 +127,13 @@ function chart(): string {
   const plotW = W - left - right, plotH = H - top - bottom;
   const band = plotW / Math.max(1, cats.length);
   const barW = Math.min(72, band / (conditions.length + 1.5));
-  const color: Record<string, string> = { none: 'var(--series-2)', file: 'var(--series-3)', memory: 'var(--series-1)' };
+  const color: Record<string, string> = { none: 'var(--series-2)', file: 'var(--series-3)', memory: 'var(--series-1)', 'memory-v2': 'var(--series-4)' };
   const y = (v: number) => top + plotH - (v / niceMax) * plotH;
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">`);
   out.push(`<title id="t">Standards violations on first attempt, with and without shared memory</title>`);
   out.push(`<desc id="d">${groups.filter((g) => g.agent !== 'all').map((g) => `${agentLabel[g.agent] ?? g.agent}, ${label[g.condition]}: ${(g.s.firstPass / g.s.runs).toFixed(2)} violations per task over ${g.s.runs} tasks`).join('. ')}. Backend: ${meta.backend}.</desc>`);
-  out.push(`<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70}}</style>`);
+  out.push(`<style>svg{--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--grid:#e4e3df;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100}@media (prefers-color-scheme:dark){svg{--surface-1:#1a1a19;--text-primary:#ffffff;--text-secondary:#c3c2b7;--grid:#3a3936;--series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500}}</style>`);
   out.push(`<rect width="${W}" height="${H}" fill="var(--surface-1)"/>`);
   out.push(`<text x="${left}" y="28" font-size="17" font-weight="600" fill="var(--text-primary)">Rule violations per task, first attempt</text>`);
   out.push(`<text x="${left}" y="48" font-size="13" fill="var(--text-secondary)">average over ${Math.min(...groups.map((g) => g.s.runs))}–${Math.max(...groups.map((g) => g.s.runs))} runs per bar · counted by checks/ · memory: Meko ${meta.meko?.server?.version ?? ''}</text>`);
@@ -153,7 +169,7 @@ function chart(): string {
     out.push(`<text x="${cx}" y="${top + plotH + 22}" font-size="13" text-anchor="middle" fill="var(--text-primary)">${agentLabel[a] ?? a}</text>`);
   });
   out.push(`<line x1="${left}" x2="${W - right}" y1="${top + plotH}" y2="${top + plotH}" stroke="var(--text-secondary)" stroke-width="1"/>`);
-  out.push(`<text x="${left}" y="${H - 14}" font-size="11" fill="var(--text-secondary)">Source: bench/results/${runId} (raw JSON per run). Lower is better.</text>`);
+  out.push(`<text x="${left}" y="${H - 14}" font-size="11" fill="var(--text-secondary)">Source: bench/results/${runIds.join(', ')} (raw JSON per run). Lower is better.</text>`);
   out.push('</svg>');
   return out.join('\n');
 }

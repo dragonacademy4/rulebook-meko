@@ -1,0 +1,85 @@
+{
+  "task": "T1",
+  "title": "Waitlist for full sessions",
+  "agent": "codex",
+  "condition": "file",
+  "backend": "none",
+  "datapackId": null,
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 61,
+  "memoryCalls": [],
+  "diffStat": " 6 files changed, 125 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a waitlist. When a session is full, a parent should be able to put a child on the waitlist for it, see the waitlist for a session in order, and get a clear error if the child is already booked or already waiting. Add whatever endpoints, storage and tests you need.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 61,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 130213,
+        "cachedInputTokens": 117120,
+        "outputTokens": 2746,
+        "reasoningTokens": 49
+      },
+      "costUsd": null
+    }
+  ]
+}

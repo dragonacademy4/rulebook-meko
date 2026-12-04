@@ -13,7 +13,12 @@ import { MekoClient } from './meko-client.ts';
 
 export interface SeedResult { datapackId: string; name: string; documents: string[]; seconds: number }
 
-export async function seedMekoDatapack(name: string, opts: { exclude?: string[]; client?: MekoClient } = {}): Promise<SeedResult> {
+// layout 'v1': knowledge-base documents only (one per standard + an overview).
+// layout 'v2': v1 plus one short Meko memory per standard. Measured on 4 Dec 2026: with v1,
+// context_search often ranked other documents above ADR-007; memories come back in their own bucket.
+export type DatapackLayout = 'v1' | 'v2';
+
+export async function seedMekoDatapack(name: string, opts: { exclude?: string[]; client?: MekoClient; layout?: DatapackLayout } = {}): Promise<SeedResult> {
   const started = Date.now();
   const m = opts.client ?? new MekoClient();
   const exclude = new Set((opts.exclude ?? []).map((s) => s.toUpperCase()));
@@ -57,6 +62,11 @@ export async function seedMekoDatapack(name: string, opts: { exclude?: string[];
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+  if ((opts.layout ?? 'v1') === 'v2') {
+    for (const e of entries) {
+      await m.call('memory_add', { text: memoryLine(e), conversation_id: conv.id, datapack_id: datapackId, agent_id: 'rulebook:datapack', metadata: { standard: e.id } });
+    }
+  }
   return { datapackId, name, documents: entries.map((e) => e.id), seconds: Math.round((Date.now() - started) / 100) / 10 };
 }
 
@@ -68,6 +78,13 @@ export function overviewDoc(entries: Array<{ id: string; title: string; body: st
     lines.push(...rules.map((l) => l.replace(/^\*\*Decision:\*\*\s*/, '- ')), '');
   }
   return lines.join('\n');
+}
+
+// One line per standard: id, title and its rules, short enough to be one memory.
+export function memoryLine(e: { id: string; title: string; body: string }): string {
+  const rules = e.body.split('\n').filter((l) => /^\s*-\s/.test(l) || /^\*\*Decision:\*\*/.test(l))
+    .map((l) => l.replace(/^\s*-\s*/, '').replace(/^\*\*Decision:\*\*\s*/, '').trim());
+  return `Project standard ${e.id} (${e.title}): ${rules.join(' ')}`.slice(0, 1200);
 }
 
 export async function deleteMekoDatapack(datapackId: string, client = new MekoClient()): Promise<void> {

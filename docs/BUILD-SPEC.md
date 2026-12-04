@@ -1,4 +1,6 @@
-# Rulebook build spec (internal, shared by all builders)
+# Rulebook original build spec
+
+> Kept for transparency: the spec the build started from on 4 Dec 2026 (02:30 UK), before Meko was found to be open source. Where it differs from the code, the code and README are right. Meko replaced the planned stand-in as the main backend.
 
 Rulebook is our entry to ContextCon Challenge 01 "One Memory, Every Coding Agent": a real sample service, its standards as one shared-memory datapack, two different coding agents (Claude Code and Codex CLI) connected to that memory over MCP, a learn-once demo, a scripted lifecycle and a before/after benchmark.
 

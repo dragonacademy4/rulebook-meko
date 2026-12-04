@@ -167,7 +167,8 @@ function claudeEnv(): Record<string, string> {
 }
 
 // The project instructions file each agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex).
-export function instructions(memory: 'none' | 'local' | 'meko', agent: Agent = 'claude'): string {
+// layout 'v2' adds per-topic search guidance (see memory/meko-datapack.ts for the datapack side).
+export function instructions(memory: 'none' | 'local' | 'meko', agent: Agent = 'claude', layout: 'v1' | 'v2' = 'v1'): string {
   const lines = [
     '# Oakfield Kids Club booking API',
     '',
@@ -187,6 +188,7 @@ export function instructions(memory: 'none' | 'local' | 'meko', agent: Agent = '
       '',
       `- First call \`conversation_create\` with agent_id \`${agentId}\`, and pass its id as \`conversation_id\` (and the same agent_id) on every Meko call.`,
       '- Before you design or change code, `context_search` the topics your task touches and follow what it returns.',
+      ...(layout === 'v2' ? ['- Search once per topic, not one combined query: for example errors, money, dates, logging and personal data, database and migrations, IDs, validation, naming, tests. Broad combined queries miss standards.'] : []),
       '- If the user makes a new decision about how the project is built, save it with `memory_add` so the other agents follow it.',
       '',
     );

@@ -1,0 +1,363 @@
+{
+  "task": "T1",
+  "title": "Waitlist for full sessions",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 88,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T02:57:56.468Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Add session waitlist",
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "id": "29123da6f7b96d94ba9a7d1306a3e9bd"
+    },
+    {
+      "ts": "2026-12-04T02:57:59.813Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "booking waitlist sessions API database migrations tests conventions",
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:04.948Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "waitlist business rules capacity ordering duplicates transactions",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:05.023Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "database migrations schema foreign keys timestamps testing",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:05.087Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "API error handling validation response status conventions",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:10.285Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "ADR-007 sendProblem complete implementation",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:10.395Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "standards waitlist FIFO ordering logging privacy transactions validation tests",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:58:10.502Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "29123da6f7b96d94ba9a7d1306a3e9bd",
+        "query": "R02 transactions atomic database writes concurrency",
+        "limit": 10,
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T02:59:10.759Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Fix waitlist ID prefix standard",
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "id": "b2a231a2fd1438d2c6716518c3c76984"
+    },
+    {
+      "ts": "2026-12-04T02:59:13.364Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "b2a231a2fd1438d2c6716518c3c76984",
+        "query": "R10 ID prefix newId table conventions",
+        "datapack_id": "ef4235d4-85ee-4bd4-8b9d-0966e3bb5b50"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 131 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a waitlist. When a session is full, a parent should be able to put a child on the waitlist for it, see the waitlist for a session in order, and get a clear error if the child is already booked or already waiting. Add whatever endpoints, storage and tests you need.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 74,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/waitlist-entries.ts",
+            "line": 48,
+            "message": "newId('wle') uses a prefix not listed in src/lib/ids.ts. Add 'wle' and its table to the prefix list there (R10)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 229470,
+        "cachedInputTokens": 208256,
+        "outputTokens": 3066,
+        "reasoningTokens": 37
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] src/routes/waitlist-entries.ts:48 newId('wle') uses a prefix not listed in src/lib/ids.ts. Add 'wle' and its table to the prefix list there (R10).\n\nThe rules involved:\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 14,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 399415,
+        "cachedInputTokens": 374912,
+        "outputTokens": 3418,
+        "reasoningTokens": 37
+      },
+      "costUsd": null
+    }
+  ]
+}

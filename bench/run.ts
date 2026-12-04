@@ -31,6 +31,7 @@ const conditions = (args.conditions ?? 'none,memory').split(',') as Condition[];
 const concurrency = Number(args.concurrency ?? 4);
 const maxRework = Number(args.rework ?? 2);
 const backend = (args.backend ?? 'meko') as 'local' | 'meko';
+const layout = (args.datapack ?? 'v1') as 'v1' | 'v2';
 const claudeModel = args['claude-model'] ?? DEFAULT_CLAUDE_MODEL;
 const codexModel = args['codex-model'] ?? '';
 const timeoutMs = Number(args['timeout-min'] ?? 15) * 60_000;
@@ -60,7 +61,7 @@ if (conditions.includes('memory') && backend === 'local') {
 
 const meta = {
   runId, startedAt: new Date().toISOString(), agents, conditions, tasks: tasks.map((t) => t.id), maxRework, backend,
-  claudeModel, codexModel: codexModel || 'codex default', concurrency, timeoutMin: timeoutMs / 60_000,
+  datapackLayout: layout, claudeModel, codexModel: codexModel || 'codex default', concurrency, timeoutMin: timeoutMs / 60_000,
   versions: { claude: await version('claude'), codex: await version('codex'), node: process.version },
   gitCommit: (await sh('git', ['rev-parse', 'HEAD'], {}, ROOT)).stdout.trim() || null,
   gitDirty: (await sh('git', ['status', '--porcelain'], {}, ROOT)).stdout.trim() !== '',
@@ -87,8 +88,8 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
   copyApp(dir);
   const mode = condition === 'memory' ? backend : 'none';
   const extra = condition === 'file' ? `\n${toMarkdown(buildDatapack(join(ROOT, 'standards')), 'Project standards (follow all of these)')}` : '';
-  writeFileSync(join(dir, 'AGENTS.md'), instructions(mode, 'codex') + extra);
-  writeFileSync(join(dir, 'CLAUDE.md'), instructions(mode, 'claude') + extra);
+  writeFileSync(join(dir, 'AGENTS.md'), instructions(mode, 'codex', layout) + extra);
+  writeFileSync(join(dir, 'CLAUDE.md'), instructions(mode, 'claude', layout) + extra);
   writeFileSync(join(dir, '.gitignore'), 'node_modules/\ndata/\n*.db\n');
   await sh('git', ['init', '-q'], {}, dir);
   await sh('git', ['add', '-A'], {}, dir);
@@ -98,7 +99,7 @@ async function runOne(task: Task, agent: Agent, condition: Condition): Promise<v
   const memLog = join(outDir, `${name}.memory-log.jsonl`);
   if (condition === 'memory' && backend === 'local') cpSync(seedDb, memDb);
   // Meko: every memory run gets its own freshly seeded datapack, so runs can't learn from each other.
-  const seeded = condition === 'memory' && backend === 'meko' ? await seedMekoDatapack(`rulebook-bench-${runId}-${name}`) : null;
+  const seeded = condition === 'memory' && backend === 'meko' ? await seedMekoDatapack(`rulebook-bench-${runId}-${name}`, { layout }) : null;
   const memory = condition === 'memory' ? { backend, db: backend === 'local' ? memDb : undefined, datapackId: seeded?.datapackId, log: memLog } : null;
 
   const stateDir = join(workRoot, `${name}.state`);

@@ -1,0 +1,194 @@
+{
+  "task": "T4",
+  "title": "Booking confirmation message",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "7cfdc0ad-34db-4f0b-b3fb-7bf63f2fbf00",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 1
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 119,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:01:22.080Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-confirmation-message",
+        "title": "Booking confirmation message endpoint",
+        "datapack_id": "7cfdc0ad-34db-4f0b-b3fb-7bf63f2fbf00"
+      },
+      "pinnedDatapack": true,
+      "id": "5db75ad915c7ed8d15bc3f875377177e"
+    },
+    {
+      "ts": "2026-12-04T03:01:25.096Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "conventions for new endpoints, messages to parents, dates, prices, error responses, tests",
+        "conversation_id": "5db75ad915c7ed8d15bc3f875377177e",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "7cfdc0ad-34db-4f0b-b3fb-7bf63f2fbf00"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:01:28.490Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview every project standard: money formatting, privacy of parent data, logging, router/error handling",
+        "conversation_id": "5db75ad915c7ed8d15bc3f875377177e",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "datapack_id": "7cfdc0ad-34db-4f0b-b3fb-7bf63f2fbf00"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 9000,
+        "knowledge_base": {
+          "tokens_sent": 9000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 21000
+      }
+    }
+  ],
+  "diffStat": " 3 files changed, 50 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an endpoint that returns the text of the booking confirmation message we send to parents, e.g. \"Hi Sam, Ava is booked on Mini Movers on <date> at <time>. Price: <price>. See you there!\" (use the parent's and child's first names). Return it as JSON with the message and the booking id. It should 404 nicely for unknown bookings.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 50,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/bookings.ts",
+            "line": 100,
+            "message": "New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 1
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 14,
+        "cacheReadTokens": 136771,
+        "cacheWriteTokens": 22674,
+        "outputTokens": 2497,
+        "numTurns": 8
+      },
+      "costUsd": 0.1430482
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [ADR-007] src/routes/bookings.ts:100 New sendError() call (deprecated { error } shape; 30 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nThe rules involved:\n\n### ADR-007 All new error responses use problem+json (RFC 9457) via sendProblem\n**Decision:** every new or changed error response uses RFC 9457 problem details with content type `application/problem+json`, sent through `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. The body is `{ \"type\": \"about:blank\", \"title\": \"...\", \"status\": 404, \"detail\": \"...\" }`.\n\n- `sendError` (the old `{ error: { code, message } }` shape) is **deprecated**. Do not add new calls to it. Leave existing calls alone unless you are already changing that handler.\n- If `src/lib/problem.ts` does not exist yet, create it with exactly:\n\n```ts\nimport type { ServerResponse } from 'node:http';\n\nexport function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {\n  const body: Record<string, unknown> = { type: 'about:blank', title, status };\n  if (detail !== undefined) body.detail = detail;\n  res.writeHead(status, { 'content-type': 'application/problem+json' });\n  res.end(JSON.stringify(body));\n}\n```\n\n**Why:** the new parent app's HTTP client understands problem+json, and it is a standard instead of our own shape.\n\n**Origin:** this decision was made during a Claude Code session (cancel-booking feature) and written to shared memory, so other agents follow it without being told. See `demo/learn-once`.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 69,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 101460,
+        "cacheWriteTokens": 2124,
+        "outputTokens": 1160,
+        "numTurns": 3
+      },
+      "costUsd": 0.18345219999999995
+    }
+  ]
+}
