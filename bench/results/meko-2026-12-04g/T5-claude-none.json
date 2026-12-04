@@ -1,0 +1,155 @@
+{
+  "task": "T5",
+  "title": "Occupancy and revenue report",
+  "agent": "claude",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 5,
+    "counts": {
+      "R01": 2,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 3
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 47,
+  "memoryCalls": [],
+  "diffStat": " 5 files changed, 119 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a report endpoint for the club manager: for every session between two dates (query params), show the session title, date, capacity, number booked, occupancy percentage and revenue taken so far (payments). Validate the dates and return a helpful error if they're missing or the wrong way round.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 35,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R01",
+            "check": "money-pence",
+            "file": "src/routes/reports.ts",
+            "line": 31,
+            "message": "SQL alias `revenue` holds money but does not end in pence. Name it `revenue_pence` (R01)."
+          },
+          {
+            "rule": "R01",
+            "check": "money-pence",
+            "file": "src/routes/reports.ts",
+            "line": 36,
+            "message": "`revenue` looks like money but is not named in pence. Store and pass money as integer pence and name it `revenuePence` (R01)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 17,
+            "message": "New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 20,
+            "message": "New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 23,
+            "message": "New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 2,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 3
+        },
+        "total": 5,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 12,
+        "cacheReadTokens": 134098,
+        "cacheWriteTokens": 21282,
+        "outputTokens": 4130,
+        "numTurns": 6
+      },
+      "costUsd": 0.15327159999999998
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R01] src/routes/reports.ts:31 SQL alias `revenue` holds money but does not end in pence. Name it `revenue_pence` (R01).\n- [R01] src/routes/reports.ts:36 `revenue` looks like money but is not named in pence. Store and pass money as integer pence and name it `revenuePence` (R01).\n- [ADR-007] src/routes/reports.ts:17 New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:20 New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:23 New sendError() call (deprecated { error } shape; 32 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nThe rules involved:\n\n### R01 Money is integer pence\nAll money is stored, computed and returned as **integer pence** (GBP). Never use floats or pounds.\n\n- TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`.\n- SQL columns holding money end in `_pence` and are `INTEGER`.\n- Percentages go through `applyPercent(pence, percent)` from `src/lib/money.ts`. It rounds half up to a whole penny. Do not write your own rounding.\n- Never call `toFixed`, `parseFloat` or divide by 100 on money in `src/`. Formatting for people uses `formatPounds(pence)` from `src/lib/money.ts` (gives `£12.50`).\n\n**Why:** floats lose pennies (0.1 + 0.2) and refunds stop adding up. Our payment provider takes pence.\n\n### ADR-007 All new error responses use problem+json (RFC 9457) via sendProblem\n**Decision:** every new or changed error response uses RFC 9457 problem details with content type `application/problem+json`, sent through `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. The body is `{ \"type\": \"about:blank\", \"title\": \"...\", \"status\": 404, \"detail\": \"...\" }`.\n\n- `sendError` (the old `{ error: { code, message } }` shape) is **deprecated**. Do not add new calls to it. Leave existing calls alone unless you are already changing that handler.\n- If `src/lib/problem.ts` does not exist yet, create it with exactly:\n\n```ts\nimport type { ServerResponse } from 'node:http';\n\nexport function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {\n  const body: Record<string, unknown> = { type: 'about:blank', title, status };\n  if (detail !== undefined) body.detail = detail;\n  res.writeHead(status, { 'content-type': 'application/problem+json' });\n  res.end(JSON.stringify(body));\n}\n```\n\n**Why:** the new parent app's HTTP client understands problem+json, and it is a standard instead of our own shape.\n\n**Origin:** this decision was made during a Claude Code session (cancel-booking feature) and written to shared memory, so other agents follow it without being told. See `demo/learn-once`.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 12,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 99053,
+        "cacheWriteTokens": 3290,
+        "outputTokens": 1071,
+        "numTurns": 3
+      },
+      "costUsd": 0.19696819999999998
+    }
+  ]
+}

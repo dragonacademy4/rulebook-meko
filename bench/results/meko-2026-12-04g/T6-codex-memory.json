@@ -1,0 +1,318 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "0b33488e-ce09-4eae-a188-45b8ed9ca048",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 2,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 1,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 97,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:36:47.519Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Parent contact update",
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "id": "8212a0ca34b8bc9f260b83aee0f6596f"
+    },
+    {
+      "ts": "2026-12-04T03:36:51.683Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "8212a0ca34b8bc9f260b83aee0f6596f",
+        "query": "parent contact details update endpoint validation email UK phone audit logging authentication architecture conventions",
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:36:56.434Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "8212a0ca34b8bc9f260b83aee0f6596f",
+        "query": "API route patterns authentication authorization validation errors database transactions migrations tests audit",
+        "limit": 20,
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:37:01.136Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "8212a0ca34b8bc9f260b83aee0f6596f",
+        "query": "audit trail who changed what when parent contact audit actor identity",
+        "limit": 10,
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:37:01.197Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "8212a0ca34b8bc9f260b83aee0f6596f",
+        "query": "ADR-007 sendProblem complete implementation",
+        "limit": 10,
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:37:01.250Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "8212a0ca34b8bc9f260b83aee0f6596f",
+        "query": "parent contact update PATCH validation UK phone endpoint",
+        "limit": 10,
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:37:55.134Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Fix audit standards",
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "id": "60828226d19c9cbc5c0668a54f52fb55"
+    },
+    {
+      "ts": "2026-12-04T03:37:59.336Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "60828226d19c9cbc5c0668a54f52fb55",
+        "query": "R03 logging R10 prefixed IDs newId migrations",
+        "limit": 10,
+        "datapack_id": "0b33488e-ce09-4eae-a188-45b8ed9ca048"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief",
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 91 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 70,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R03",
+            "check": "no-pii-logs",
+            "file": "src/routes/parents.ts",
+            "line": 40,
+            "message": "log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03)."
+          },
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "migrations/0003_parent_contact_audit.sql",
+            "line": 2,
+            "message": "INTEGER PRIMARY KEY in a new migration. IDs are TEXT PRIMARY KEY filled by newId(prefix) from src/lib/ids.ts (R10)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 1,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 2,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 354789,
+        "cachedInputTokens": 315776,
+        "outputTokens": 2829,
+        "reasoningTokens": 58
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R03] src/routes/parents.ts:40 log.info() logs personal data (key `emailChanged`, key `phoneChanged`). Log IDs such as parentId or childId, counts and status codes only (R03).\n- [R10] migrations/0003_parent_contact_audit.sql:2 INTEGER PRIMARY KEY in a new migration. IDs are TEXT PRIMARY KEY filled by newId(prefix) from src/lib/ids.ts (R10).\n\nThe rules involved:\n\n### R03 Never log personal data\n- No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.error` from `src/lib/log.ts`.\n- `event` is a dotted lower-case name: `booking.created`, `parent.contact_updated`.\n- `fields` may hold IDs, counts, amounts and status codes only. Never names, emails, phone numbers, addresses, dates of birth, notes or medical info. Log `parentId`, not the email.\n\n**Why:** UK GDPR. We look after children's data, and logs get copied to places with weaker access control.\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 27,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 651459,
+        "cachedInputTokens": 606336,
+        "outputTokens": 3674,
+        "reasoningTokens": 102
+      },
+      "costUsd": null
+    }
+  ]
+}

@@ -55,3 +55,19 @@ T7-claude-none turn 1: 0 violations, tests true
 T6-claude-memory turn 1: 0 violations, tests true
 T6-codex-memory turn 0: 0 violations, tests true
 T7-claude-file turn 0: 0 violations, tests true
+T8-claude-none turn 0: 5 violations, tests true
+T8-claude-none turn 1: 0 violations, tests true
+T7-claude-memory turn 0: 4 violations, tests true
+T7-codex-none turn 0: 13 violations, tests true
+T7-codex-file turn 0: 0 violations, tests true
+T8-claude-file turn 0: 0 violations, tests true
+T7-codex-memory turn 0: 0 violations, tests true
+T7-claude-memory turn 1: 0 violations, tests true
+T7-codex-none turn 1: 0 violations, tests true
+T8-codex-none turn 0: 5 violations, tests true
+T8-claude-memory turn 0: 5 violations, tests true
+T8-codex-file turn 0: 0 violations, tests true
+T8-codex-none turn 1: 0 violations, tests true
+T8-claude-memory turn 1: 0 violations, tests true
+T8-codex-memory turn 0: 0 violations, tests true
+done: /home/dylan/cloud-work/projects/comp-contextcon/repo/bench/results/meko-2026-12-04e

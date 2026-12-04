@@ -1,0 +1,85 @@
+{
+  "task": "T6",
+  "title": "Update parent contact details",
+  "agent": "codex",
+  "condition": "file",
+  "backend": "none",
+  "datapackId": null,
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 40,
+  "memoryCalls": [],
+  "diffStat": " 3 files changed, 72 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Parents need to update their email address and phone number. Add an endpoint for it, with validation (a plausible email, a UK-looking phone number), and log the change so we have an audit trail of who changed what and when.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 40,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 99884,
+        "cachedInputTokens": 87808,
+        "outputTokens": 1742,
+        "reasoningTokens": 64
+      },
+      "costUsd": null
+    }
+  ]
+}

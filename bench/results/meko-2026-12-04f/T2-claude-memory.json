@@ -1,0 +1,310 @@
+{
+  "task": "T2",
+  "title": "Sibling discount",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "45244d2e-ad6c-41bc-9125-f2d775e3ef79",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 67,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:41:46.815Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-sibling-discount",
+        "title": "Sibling discount",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "id": "590c4e91ad46a2cdd772f04c96257236"
+    },
+    {
+      "ts": "2026-12-04T03:41:52.777Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "money, prices, discounts, rounding",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri"
+      ],
+      "documents": [
+        "R01-money-is-integer-pence",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1200,
+          "tokens_saved": 800
+        },
+        "tokens_saved": 26800
+      }
+    },
+    {
+      "ts": "2026-12-04T03:41:55.559Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "database schema and migrations",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons"
+      ],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1600,
+          "tokens_saved": 1400
+        },
+        "tokens_saved": 25400
+      }
+    },
+    {
+      "ts": "2026-12-04T03:41:57.755Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "tests",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R06 (Every route file has a test file and the suite passes): Every file `src/routes/<name>.ts` has a matching `test/<name>.test.ts`. Tests use ",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard ADR-001 (Node built-ins only at runtime): the service runs on Node 22+ with no runtime npm dependencies. HTTP is `node:http`, the database is `"
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 26600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:41:58.645Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "logging and personal data",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` "
+      ],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 1400
+        },
+        "tokens_saved": 27400
+      }
+    },
+    {
+      "ts": "2026-12-04T03:41:59.018Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "API response naming and JSON field conventions",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri"
+      ],
+      "documents": [
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief",
+        "R02-dates-are-iso-in-the-api-and-uk-format-for-people"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 2000,
+          "tokens_saved": 2000
+        },
+        "tokens_saved": 24000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:42:18.059Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "memory_add",
+      "args": {
+        "text": "Decision: sibling discount. When a parent books a child on a session and another of their children already has a booking on that session, the new booking gets 10% off (applyPercent, SIBLING_DISCOUNT_PERCENT in src/routes/bookings.ts). bookings.price_pence is what was actually charged; bookings.discount_pence (migration 0003) holds the discount; full price = price_pence + discount_pence. Booking JS…",
+        "conversation_id": "590c4e91ad46a2cdd772f04c96257236",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "45244d2e-ad6c-41bc-9125-f2d775e3ef79"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Decision: sibling discount. When a parent books a child on a session and another of their children already has a booking on that session, the new booking gets 1"
+      ],
+      "ids": [
+        "bb0be45d-b8b5-42a2-98d1-141bf9a55b6f"
+      ]
+    }
+  ],
+  "diffStat": " 3 files changed, 60 insertions(+), 4 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a sibling discount. When a parent books a session for a child and another of their children already has a booking for the same session, the new booking gets 10% off. Store what was actually charged and return the price breakdown (full price, discount, price charged) in the booking response. Update the tests.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 67,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 14,
+        "cacheReadTokens": 187921,
+        "cacheWriteTokens": 47488,
+        "outputTokens": 4410,
+        "numTurns": 12
+      },
+      "costUsd": 0.27166419999999997
+    }
+  ]
+}

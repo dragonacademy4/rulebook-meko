@@ -1,0 +1,236 @@
+{
+  "task": "T8",
+  "title": "Attendance register",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 69,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:39:51.113Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Attendance register",
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "id": "487df06aa758ab0216686207e6559dc7"
+    },
+    {
+      "ts": "2026-12-04T03:39:55.529Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "487df06aa758ab0216686207e6559dc7",
+        "query": "attendance register bookings sessions API routes database migrations audit logging conventions",
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief",
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:39:59.931Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "487df06aa758ab0216686207e6559dc7",
+        "query": "API error handling validation testing database migrations transactions security conventions",
+        "limit": 20,
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:39:59.986Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "487df06aa758ab0216686207e6559dc7",
+        "query": "attendance register specific design endpoints marks bookings audit",
+        "limit": 20,
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:40:05.476Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "487df06aa758ab0216686207e6559dc7",
+        "query": "database migrations foreign keys tests route updates HTTP conventions",
+        "limit": 20,
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:40:05.559Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "487df06aa758ab0216686207e6559dc7",
+        "query": "ADR-007 sendProblem implementation exact code",
+        "limit": 10,
+        "datapack_id": "92d9cdbf-6f90-4668-9b92-1af50dd99cb8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 116 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an attendance register. Coaches mark each booked child as present or absent for a session, and can fetch the register for a session showing each child's name and their mark. Only children booked on that session can be marked. Log each register update.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 69,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 293865,
+        "cachedInputTokens": 261248,
+        "outputTokens": 2857,
+        "reasoningTokens": 24
+      },
+      "costUsd": null
+    }
+  ]
+}

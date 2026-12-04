@@ -1,0 +1,471 @@
+{
+  "task": "T8",
+  "title": "Attendance register",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "84d918e5-4d8f-46cb-b386-37978c7a71b3",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 82,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:50:56.959Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Attendance register",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "id": "87343df990ac32bd6c43714dbf1c89fd"
+    },
+    {
+      "ts": "2026-12-04T03:51:09.773Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "logging and personal data",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` "
+      ],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 1400
+        },
+        "tokens_saved": 27400
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:09.902Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "tests",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R06 (Every route file has a test file and the suite passes): Every file `src/routes/<name>.ts` has a matching `test/<name>.test.ts`. Tests use ",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard ADR-001 (Node built-ins only at runtime): the service runs on Node 22+ with no runtime npm dependencies. HTTP is `node:http`, the database is `"
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 26600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:10.070Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "attendance register",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` "
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R08-store-the-minimum-about-children"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1200,
+          "tokens_saved": 800
+        },
+        "tokens_saved": 26800
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:10.220Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "errors",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:10.330Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "database and migrations",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` ",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons"
+      ],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "00-overview-every-standard-in-brief",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 2600
+        },
+        "tokens_saved": 24600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:10.514Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "IDs",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R04 (SQL is always parameterised): Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?'",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R10-ids-are-prefixed-and-come-from-newid",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1200,
+          "tokens_saved": 800
+        },
+        "tokens_saved": 26800
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:10.915Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "naming",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R01 (Money is integer pence): TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`. SQL co",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard R05 (Schema changes only through new numbered migrations): Every schema change is a **new** file in `migrations/` named `NNNN_snake_case_descri",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router"
+      ],
+      "documents": [
+        "R07-naming-conventions"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 1400,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:11.208Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "routes and API",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, ",
+        "Project standard R07 (Naming conventions): Files in `src/` and `test/` are kebab-case: `waitlist-entries.ts`, not `waitlistEntries.ts`. JSON request and respons",
+        "Project standard ADR-002 (One SQLite database, accessed through src/db.ts): all data lives in one SQLite file (`data/club.db`; `:memory:` in tests). `openDb()` ",
+        "Project standard R03 (Never log personal data): No `console.*` in `src/` (except inside `src/lib/log.ts`). Use `log.info(event, fields)` / `log.warn` / `log.err",
+        "Project standard R06 (Every route file has a test file and the suite passes): Every file `src/routes/<name>.ts` has a matching `test/<name>.test.ts`. Tests use ",
+        "Project standard R02 (Dates are ISO in the API and UK format for people): JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30",
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R10 (IDs are prefixed and come from newId): New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`. "
+      ],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:11.531Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "validation",
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard R09 (Request bodies are validated with readBody and a schema): Read bodies with `readBody(req, schema)` from `src/lib/validate.ts`. The schema ",
+        "Project standard R08 (Store the minimum about children): For a child we store **first name** and **age band** (`2-4`, `5-7`, `8-10`, `11-13`) only. No surname, "
+      ],
+      "documents": [
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 400,
+          "tokens_saved": 600
+        },
+        "tokens_saved": 28600
+      }
+    },
+    {
+      "ts": "2026-12-04T03:51:21.421Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "87343df990ac32bd6c43714dbf1c89fd",
+        "query": "ADR-007 problem helper exact implementation",
+        "limit": 3,
+        "datapack_id": "84d918e5-4d8f-46cb-b386-37978c7a71b3"
+      },
+      "pinnedDatapack": true,
+      "memories": [
+        "Project standard ADR-007 (All new error responses use problem+json (RFC 9457) via sendProblem): every new or changed error response uses RFC 9457 problem detail",
+        "Project standard ADR-003 (Routes are small modules registered in src/routes/index.ts): each resource has one file in `src/routes/` that exports `register(router",
+        "Project standard ADR-001 (Node built-ins only at runtime): the service runs on Node 22+ with no runtime npm dependencies. HTTP is `node:http`, the database is `"
+      ],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 600,
+          "tokens_saved": 4400
+        },
+        "tokens_saved": 24400
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 92 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an attendance register. Coaches mark each booked child as present or absent for a session, and can fetch the register for a session showing each child's name and their mark. Only children booked on that session can be marked. Log each register update.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 82,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 385601,
+        "cachedInputTokens": 358144,
+        "outputTokens": 2825,
+        "reasoningTokens": 41
+      },
+      "costUsd": null
+    }
+  ]
+}

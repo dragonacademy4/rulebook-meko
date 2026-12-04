@@ -1,0 +1,4 @@
+run drift-2026-12-04i: 8 tasks x 2 agents x 2 conditions
+T2-claude-file-drift turn 0: 0 violations, tests true
+T1-claude-file-drift turn 0: 0 violations, tests true
+T1-codex-file-drift turn 0: 8 violations, tests true

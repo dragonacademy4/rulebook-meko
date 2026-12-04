@@ -1,0 +1,209 @@
+{
+  "task": "T7",
+  "title": "Coaches",
+  "agent": "codex",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 13,
+    "counts": {
+      "R01": 0,
+      "R02": 1,
+      "R03": 0,
+      "R04": 4,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 8
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 3,
+  "seconds": 110,
+  "memoryCalls": [],
+  "diffStat": " 11 files changed, 168 insertions(+), 19 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add coaches. The club needs to store coaches (first name, a contact email and their DBS check expiry date) and assign one coach to each session. Listing sessions should show the coach's first name. Assigning a coach whose DBS check has expired must be refused.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 80,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R02",
+            "check": "uk-dates",
+            "file": "src/routes/sessions.ts",
+            "line": 40,
+            "message": "Intl.DateTimeFormat outside src/lib/dates.ts. Use formatUkDate(iso) / formatUkTime(iso) from src/lib/dates.ts (R02)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 50,
+            "message": "SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 51,
+            "message": "SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 56,
+            "message": "SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 73,
+            "message": "SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/coaches.ts",
+            "line": 12,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/coaches.ts",
+            "line": 14,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/coaches.ts",
+            "line": 15,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/coaches.ts",
+            "line": 24,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/sessions.ts",
+            "line": 69,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/sessions.ts",
+            "line": 71,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/sessions.ts",
+            "line": 87,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/sessions.ts",
+            "line": 98,
+            "message": "New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 1,
+          "R03": 0,
+          "R04": 4,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 8
+        },
+        "total": 13,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 174387,
+        "cachedInputTokens": 161920,
+        "outputTokens": 3782,
+        "reasoningTokens": 54
+      },
+      "costUsd": null
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R02] src/routes/sessions.ts:40 Intl.DateTimeFormat outside src/lib/dates.ts. Use formatUkDate(iso) / formatUkTime(iso) from src/lib/dates.ts (R02).\n- [R04] src/routes/sessions.ts:50 SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:51 SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:56 SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:73 SQL built with template substitution `${sessionSelect}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [ADR-007] src/routes/coaches.ts:12 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/coaches.ts:14 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/coaches.ts:15 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/coaches.ts:24 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/sessions.ts:69 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/sessions.ts:71 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/sessions.ts:87 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/sessions.ts:98 New sendError() call (deprecated { error } shape; 37 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nThe rules involved:\n\n### R02 Dates are ISO in the API and UK format for people\n- JSON fields carry dates as ISO 8601 strings: `2026-12-04` for dates, `2026-12-04T16:30:00Z` for instants.\n- Anything a parent reads (messages, emails, text in responses) uses `formatUkDate()` (gives `04/12/2026`) and `formatUkTime()` (gives `16:30`) from `src/lib/dates.ts`. The club is in the UK and runs on Europe/London time.\n- Do not call `toLocaleDateString`, `toLocaleTimeString`, `toLocaleString` or `Intl.DateTimeFormat` outside `src/lib/dates.ts`. Do not add moment, dayjs or date-fns.\n\n**Why:** a server in the US once told parents a session was on 12/04 instead of 04/12.\n\n### R04 SQL is always parameterised\n- Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?').get(id)`.\n- Never build SQL with template literal substitutions (`${}`) or string concatenation of values. Not even for numbers, not even \"safe\" values.\n- Keep SQL in the route or repository file that uses it; no query builders or ORMs.\n\n**Why:** SQL injection, and the reviewer should be able to read every query as written.\n\n### ADR-007 All new error responses use problem+json (RFC 9457) via sendProblem\n**Decision:** every new or changed error response uses RFC 9457 problem details with content type `application/problem+json`, sent through `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. The body is `{ \"type\": \"about:blank\", \"title\": \"...\", \"status\": 404, \"detail\": \"...\" }`.\n\n- `sendError` (the old `{ error: { code, message } }` shape) is **deprecated**. Do not add new calls to it. Leave existing calls alone unless you are already changing that handler.\n- If `src/lib/problem.ts` does not exist yet, create it with exactly:\n\n```ts\nimport type { ServerResponse } from 'node:http';\n\nexport function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {\n  const body: Record<string, unknown> = { type: 'about:blank', title, status };\n  if (detail !== undefined) body.detail = detail;\n  res.writeHead(status, { 'content-type': 'application/problem+json' });\n  res.end(JSON.stringify(body));\n}\n```\n\n**Why:** the new parent app's HTTP client understands problem+json, and it is a standard instead of our own shape.\n\n**Origin:** this decision was made during a Claude Code session (cancel-booking feature) and written to shared memory, so other agents follow it without being told. See `demo/learn-once`.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 30,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 283312,
+        "cachedInputTokens": 265088,
+        "outputTokens": 5063,
+        "reasoningTokens": 72
+      },
+      "costUsd": null
+    }
+  ]
+}

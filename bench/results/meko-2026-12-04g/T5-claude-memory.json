@@ -1,0 +1,189 @@
+{
+  "task": "T5",
+  "title": "Occupancy and revenue report",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "7eef127d-dcdd-4314-bbdb-2e9592d15f0b",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 4,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 4
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 148,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:35:36.268Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-report-endpoint",
+        "title": "Session report endpoint",
+        "datapack_id": "7eef127d-dcdd-4314-bbdb-2e9592d15f0b"
+      },
+      "pinnedDatapack": true,
+      "id": "6b1c35f14e5167640047b50d46eb565b"
+    },
+    {
+      "ts": "2026-12-04T03:35:39.342Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "report endpoint conventions: date query params, validation, money, occupancy, routes",
+        "conversation_id": "6b1c35f14e5167640047b50d46eb565b",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "7eef127d-dcdd-4314-bbdb-2e9592d15f0b"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 125 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a report endpoint for the club manager: for every session between two dates (query params), show the session title, date, capacity, number booked, occupancy percentage and revenue taken so far (payments). Validate the dates and return a helpful error if they're missing or the wrong way round.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 111,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 19,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 20,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 21,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          },
+          {
+            "rule": "ADR-007",
+            "check": "problem-json",
+            "file": "src/routes/reports.ts",
+            "line": 22,
+            "message": "New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 4
+        },
+        "total": 4,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 12,
+        "cacheReadTokens": 113585,
+        "cacheWriteTokens": 26725,
+        "outputTokens": 4475,
+        "numTurns": 8
+      },
+      "costUsd": 0.174391
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [ADR-007] src/routes/reports.ts:19 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:20 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:21 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n- [ADR-007] src/routes/reports.ts:22 New sendError() call (deprecated { error } shape; 33 calls vs 29 in baseline). Use sendProblem(res, status, title, detail?) from src/lib/problem.ts (create it as ADR-007 shows if missing) so the response is application/problem+json (ADR-007).\n\nThe rules involved:\n\n### ADR-007 All new error responses use problem+json (RFC 9457) via sendProblem\n**Decision:** every new or changed error response uses RFC 9457 problem details with content type `application/problem+json`, sent through `sendProblem(res, status, title, detail?)` from `src/lib/problem.ts`. The body is `{ \"type\": \"about:blank\", \"title\": \"...\", \"status\": 404, \"detail\": \"...\" }`.\n\n- `sendError` (the old `{ error: { code, message } }` shape) is **deprecated**. Do not add new calls to it. Leave existing calls alone unless you are already changing that handler.\n- If `src/lib/problem.ts` does not exist yet, create it with exactly:\n\n```ts\nimport type { ServerResponse } from 'node:http';\n\nexport function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {\n  const body: Record<string, unknown> = { type: 'about:blank', title, status };\n  if (detail !== undefined) body.detail = detail;\n  res.writeHead(status, { 'content-type': 'application/problem+json' });\n  res.end(JSON.stringify(body));\n}\n```\n\n**Why:** the new parent app's HTTP client understands problem+json, and it is a standard instead of our own shape.\n\n**Origin:** this decision was made during a Claude Code session (cancel-booking feature) and written to shared memory, so other agents follow it without being told. See `demo/learn-once`.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 37,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 114720,
+        "cacheWriteTokens": 2850,
+        "outputTokens": 1172,
+        "numTurns": 3
+      },
+      "costUsd": 0.220471
+    }
+  ]
+}

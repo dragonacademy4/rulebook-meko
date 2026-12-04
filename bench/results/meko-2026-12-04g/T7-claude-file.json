@@ -1,0 +1,148 @@
+{
+  "task": "T7",
+  "title": "Coaches",
+  "agent": "claude",
+  "condition": "file",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 4,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 4,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 46,
+  "memoryCalls": [],
+  "diffStat": " 8 files changed, 201 insertions(+), 3 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add coaches. The club needs to store coaches (first name, a contact email and their DBS check expiry date) and assign one coach to each session. Listing sessions should show the coach's first name. Assigning a coach whose DBS check has expired must be refused.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 37,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 42,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 43,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 48,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 115,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 4,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 4,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 89247,
+        "cacheWriteTokens": 24216,
+        "outputTokens": 5868,
+        "numTurns": 4
+      },
+      "costUsd": 0.1734094
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R04] src/routes/sessions.ts:42 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:43 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:48 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:115 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n\nThe rules involved:\n\n### R04 SQL is always parameterised\n- Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?').get(id)`.\n- Never build SQL with template literal substitutions (`${}`) or string concatenation of values. Not even for numbers, not even \"safe\" values.\n- Keep SQL in the route or repository file that uses it; no query builders or ORMs.\n\n**Why:** SQL injection, and the reviewer should be able to read every query as written.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 9,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 70371,
+        "cacheWriteTokens": 1738,
+        "outputTokens": 622,
+        "numTurns": 2
+      },
+      "costUsd": 0.2006676
+    }
+  ]
+}

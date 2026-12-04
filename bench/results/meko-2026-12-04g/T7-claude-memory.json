@@ -1,0 +1,277 @@
+{
+  "task": "T7",
+  "title": "Coaches",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "a00c175e-94aa-4a8b-a5e7-436a0af6f695",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 5,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 4,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 2,
+  "seconds": 117,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:38:10.543Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-coaches",
+        "title": "Add coaches",
+        "datapack_id": "a00c175e-94aa-4a8b-a5e7-436a0af6f695"
+      },
+      "pinnedDatapack": true,
+      "id": "3c60ea66c8797a1ee01b017b6dca1849"
+    },
+    {
+      "ts": "2026-12-04T03:38:14.040Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "coaches, personal data, contact email privacy, DBS, dates, API conventions",
+        "conversation_id": "3c60ea66c8797a1ee01b017b6dca1849",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "a00c175e-94aa-4a8b-a5e7-436a0af6f695"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:38:14.490Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "database schema migrations, route and test conventions, error codes",
+        "conversation_id": "3c60ea66c8797a1ee01b017b6dca1849",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "a00c175e-94aa-4a8b-a5e7-436a0af6f695"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R05-schema-changes-only-through-new-numbered-migrations",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes",
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 4000,
+        "knowledge_base": {
+          "tokens_sent": 4000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 26000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:38:18.103Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview every standard: returning contact details in responses, date formatting, IDs, errors, validation",
+        "conversation_id": "3c60ea66c8797a1ee01b017b6dca1849",
+        "agent_id": "claude_code:oakfield",
+        "limit": 15,
+        "datapack_id": "a00c175e-94aa-4a8b-a5e7-436a0af6f695"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 6000,
+        "knowledge_base": {
+          "tokens_sent": 6000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 24000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:38:20.903Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 src/lib/problem.ts create with exactly sendProblem",
+        "conversation_id": "3c60ea66c8797a1ee01b017b6dca1849",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "datapack_id": "a00c175e-94aa-4a8b-a5e7-436a0af6f695"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 9000,
+        "knowledge_base": {
+          "tokens_sent": 9000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 21000
+      }
+    }
+  ],
+  "diffStat": " 9 files changed, 179 insertions(+), 3 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add coaches. The club needs to store coaches (first name, a contact email and their DBS check expiry date) and assign one coach to each session. Listing sessions should show the coach's first name. Assigning a coach whose DBS check has expired must be refused.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 77,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 40,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 41,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 46,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R04",
+            "check": "sql-params",
+            "file": "src/routes/sessions.ts",
+            "line": 110,
+            "message": "SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04)."
+          },
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/coaches.ts",
+            "line": 25,
+            "message": "newId('cch') uses a prefix not listed in src/lib/ids.ts. Add 'cch' and its table to the prefix list there (R10)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 4,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 5,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 18,
+        "cacheReadTokens": 244663,
+        "cacheWriteTokens": 37131,
+        "outputTokens": 7426,
+        "numTurns": 12
+      },
+      "costUsd": 0.2717526
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R04] src/routes/sessions.ts:40 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:41 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:46 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R04] src/routes/sessions.ts:110 SQL built with template substitution `${SELECT_SESSION}`. Use a fixed SQL string with ? placeholders and pass values to .get/.all/.run, e.g. db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) (R04).\n- [R10] src/routes/coaches.ts:25 newId('cch') uses a prefix not listed in src/lib/ids.ts. Add 'cch' and its table to the prefix list there (R10).\n\nThe rules involved:\n\n### R04 SQL is always parameterised\n- Every query is a prepared statement with `?` placeholders: `db.prepare('SELECT * FROM bookings WHERE id = ?').get(id)`.\n- Never build SQL with template literal substitutions (`${}`) or string concatenation of values. Not even for numbers, not even \"safe\" values.\n- Keep SQL in the route or repository file that uses it; no query builders or ORMs.\n\n**Why:** SQL injection, and the reviewer should be able to read every query as written.\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 40,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 10,
+        "cacheReadTokens": 197270,
+        "cacheWriteTokens": 3564,
+        "outputTokens": 1169,
+        "numTurns": 4
+      },
+      "costUsd": 0.3371726
+    }
+  ]
+}

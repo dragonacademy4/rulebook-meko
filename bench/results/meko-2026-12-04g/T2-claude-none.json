@@ -1,0 +1,127 @@
+{
+  "task": "T2",
+  "title": "Sibling discount",
+  "agent": "claude",
+  "condition": "none",
+  "backend": "none",
+  "datapackId": null,
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 1,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 36,
+  "memoryCalls": [],
+  "diffStat": " 4 files changed, 60 insertions(+), 5 deletions(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add a sibling discount. When a parent books a session for a child and another of their children already has a booking for the same session, the new booking gets 10% off. Store what was actually charged and return the price breakdown (full price, discount, price charged) in the booking response. Update the tests.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 27,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R01",
+            "check": "money-pence",
+            "file": "src/routes/bookings.ts",
+            "line": 28,
+            "message": "`price` looks like money but is not named in pence. Store and pass money as integer pence and name it `pricePence` (R01)."
+          }
+        ],
+        "counts": {
+          "R01": 1,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 10,
+        "cacheReadTokens": 105635,
+        "cacheWriteTokens": 20718,
+        "outputTokens": 3329,
+        "numTurns": 5
+      },
+      "costUsd": 0.13730900000000001
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R01] src/routes/bookings.ts:28 `price` looks like money but is not named in pence. Store and pass money as integer pence and name it `pricePence` (R01).\n\nThe rules involved:\n\n### R01 Money is integer pence\nAll money is stored, computed and returned as **integer pence** (GBP). Never use floats or pounds.\n\n- TypeScript names holding money end in `Pence`: `pricePence`, `refundPence`, `totalPence`, `discountPence`.\n- SQL columns holding money end in `_pence` and are `INTEGER`.\n- Percentages go through `applyPercent(pence, percent)` from `src/lib/money.ts`. It rounds half up to a whole penny. Do not write your own rounding.\n- Never call `toFixed`, `parseFloat` or divide by 100 on money in `src/`. Formatting for people uses `formatPounds(pence)` from `src/lib/money.ts` (gives `£12.50`).\n\n**Why:** floats lose pennies (0.1 + 0.2) and refunds stop adding up. Our payment provider takes pence.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 9,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 6,
+        "cacheReadTokens": 62979,
+        "cacheWriteTokens": 1439,
+        "outputTokens": 710,
+        "numTurns": 2
+      },
+      "costUsd": 0.16277280000000002
+    }
+  ]
+}

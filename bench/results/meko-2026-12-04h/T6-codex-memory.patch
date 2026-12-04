@@ -1,0 +1,177 @@
+diff --git a/README.md b/README.md
+index 2529810..0fe39a2 100644
+--- a/README.md
++++ b/README.md
+@@ -21,6 +21,7 @@ npm test            # node:test, fresh in-memory database per test file
+ | POST | `/sessions` | `title, ageBand, startsAt, durationMinutes, capacity, pricePence` | `startsAt` is ISO 8601, e.g. `2026-12-05T09:00:00Z` |
+ | POST | `/parents` | `firstName, email, phone` | response leaves out contact details |
+ | GET | `/parents/:id` | | the only endpoint that returns `email` and `phone` |
++| PATCH | `/parents/:id` | `actorId`, and at least one of `email`, `phone` | `actorId` is a self-reported parent ID; updates and changed fields are recorded in `parent_contact_audit` |
+ | POST | `/parents/:id/children` | `firstName, ageBand` | first name and age band only |
+ | GET | `/parents/:id/children` | | |
+ | POST | `/bookings` | `sessionId, childId` | checks age band and capacity, copies `pricePence`, status `confirmed` |
+@@ -30,6 +31,8 @@ npm test            # node:test, fresh in-memory database per test file
+ 
+ Age bands: `2-4`, `5-7`, `8-10`, `11-13`. Money is integer pence. Errors look like `{ "error": { "code": "session_not_found", "message": "Session not found" } }`.
+ 
++The contact update endpoint uses `application/problem+json` for errors. The service has no authentication or authorization, so the supplied actor ID is not verified and must not be treated as proof of identity. Audit entries record which fields changed, not their contact values.
++
+ ## Layout
+ 
+ ```
+diff --git a/migrations/0003_parent_contact_audit.sql b/migrations/0003_parent_contact_audit.sql
+new file mode 100644
+index 0000000..a3a6bf8
+--- /dev/null
++++ b/migrations/0003_parent_contact_audit.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE parent_contact_audit (
++  id TEXT PRIMARY KEY,
++  parent_id TEXT NOT NULL REFERENCES parents(id),
++  actor_id TEXT NOT NULL,
++  email_changed INTEGER NOT NULL,
++  phone_changed INTEGER NOT NULL,
++  changed_at TEXT NOT NULL
++);
++
++CREATE INDEX idx_parent_contact_audit_parent_id ON parent_contact_audit(parent_id);
+diff --git a/src/lib/ids.ts b/src/lib/ids.ts
+index cd68857..8b2bf76 100644
+--- a/src/lib/ids.ts
++++ b/src/lib/ids.ts
+@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
+ //   chd  children
+ //   bkg  bookings
+ //   pay  payments
++//   aud  contact audit entries
+ // Add a new prefix here when you add a table.
+ 
+ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+diff --git a/src/lib/problem.ts b/src/lib/problem.ts
+new file mode 100644
+index 0000000..cf80898
+--- /dev/null
++++ b/src/lib/problem.ts
+@@ -0,0 +1,8 @@
++import type { ServerResponse } from 'node:http';
++
++export function sendProblem(res: ServerResponse, status: number, title: string, detail?: string): void {
++  const body: Record<string, unknown> = { type: 'about:blank', title, status };
++  if (detail !== undefined) body.detail = detail;
++  res.writeHead(status, { 'content-type': 'application/problem+json' });
++  res.end(JSON.stringify(body));
++}
+diff --git a/src/lib/validate.ts b/src/lib/validate.ts
+index f5a957e..92a4d97 100644
+--- a/src/lib/validate.ts
++++ b/src/lib/validate.ts
+@@ -77,3 +77,9 @@ export function isIsoInstant(value: string): boolean {
+ export function isEmail(value: string): boolean {
+   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ }
++
++export function isUkPhone(value: string): boolean {
++  if (!/^(?:\+44|0)[\d ()-]+$/.test(value)) return false;
++  const digits = value.replace(/[ ()-]/g, '');
++  return /^(?:0[1-9]\d{8,9}|\+44[1-9]\d{8,9})$/.test(digits);
++}
+diff --git a/src/routes/parents.ts b/src/routes/parents.ts
+index 19a0bfd..f2868ea 100644
+--- a/src/routes/parents.ts
++++ b/src/routes/parents.ts
+@@ -1,8 +1,9 @@
+ import { sendError, sendJson } from '../lib/http.ts';
+ import { newId } from '../lib/ids.ts';
+ import { log } from '../lib/log.ts';
++import { sendProblem } from '../lib/problem.ts';
+ import type { Router } from '../lib/router.ts';
+-import { isEmail, readBody } from '../lib/validate.ts';
++import { isEmail, isUkPhone, readBody } from '../lib/validate.ts';
+ 
+ type ParentRow = {
+   id: string;
+@@ -13,6 +14,36 @@ type ParentRow = {
+ };
+ 
+ export function register(router: Router): void {
++  router.patch('/parents/:id', async ({ req, res, params, db }) => {
++    const body = await readBody(req, { actorId: 'string', email: 'string?', phone: 'string?' });
++    if (!body.ok) return sendProblem(res, 400, 'Bad Request', body.errors.join('; '));
++    const { actorId, email, phone } = body.value;
++    if (!/^par_[0-9a-z]{12}$/.test(actorId)) return sendProblem(res, 400, 'Bad Request', 'actorId must be a parent ID');
++    if (email === undefined && phone === undefined) return sendProblem(res, 400, 'Bad Request', 'email or phone is required');
++    if (email !== undefined && !isEmail(email)) return sendProblem(res, 400, 'Bad Request', 'email must be a valid email address');
++    if (phone !== undefined && !isUkPhone(phone)) return sendProblem(res, 400, 'Bad Request', 'phone must be a UK phone number');
++
++    const parent = db.prepare('SELECT * FROM parents WHERE id = ?').get(params.id) as ParentRow | undefined;
++    if (!parent) return sendProblem(res, 404, 'Not Found', 'Parent not found');
++    const emailChanged = email !== undefined && email !== parent.email;
++    const phoneChanged = phone !== undefined && phone !== parent.phone;
++    if (emailChanged || phoneChanged) {
++      const changedAt = new Date().toISOString();
++      db.exec('BEGIN');
++      try {
++        db.prepare('UPDATE parents SET email = ?, phone = ? WHERE id = ?').run(email ?? parent.email, phone ?? parent.phone, parent.id);
++        db.prepare('INSERT INTO parent_contact_audit (id, parent_id, actor_id, email_changed, phone_changed, changed_at) VALUES (?, ?, ?, ?, ?, ?)')
++          .run(newId('aud'), parent.id, actorId, Number(emailChanged), Number(phoneChanged), changedAt);
++        db.exec('COMMIT');
++      } catch (error) {
++        db.exec('ROLLBACK');
++        throw error;
++      }
++      log.info('parent.contact_updated', { parentId: parent.id, actorId });
++    }
++    sendJson(res, 200, { id: parent.id });
++  });
++
+   router.post('/parents', async ({ req, res, db }) => {
+     const body = await readBody(req, { firstName: 'string', email: 'string', phone: 'string' });
+     if (!body.ok) return sendError(res, 400, 'invalid_body', body.errors.join('; '));
+diff --git a/test/parents.test.ts b/test/parents.test.ts
+index f165a53..97ed1af 100644
+--- a/test/parents.test.ts
++++ b/test/parents.test.ts
+@@ -41,4 +41,43 @@ describe('parents', () => {
+     assert.equal(res.status, 404);
+     assert.equal(res.body.error.code, 'parent_not_found');
+   });
++
++  test('PATCH /parents/:id updates contact details and records changed fields', async () => {
++    const parent = await createParent(server.baseUrl);
++    const res = await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { actorId: parent.id, email: 'new@example.com', phone: '+44 7700 900123' });
++    assert.equal(res.status, 200);
++    assert.deepEqual(res.body, { id: parent.id });
++    const updated = await api(server.baseUrl, 'GET', `/parents/${parent.id}`);
++    assert.equal(updated.body.email, 'new@example.com');
++    assert.equal(updated.body.phone, '+44 7700 900123');
++    const audit = server.db.prepare('SELECT * FROM parent_contact_audit WHERE parent_id = ?').get(parent.id) as any;
++    assert.match(audit.id, /^aud_[0-9a-z]{12}$/);
++    assert.equal(audit.actor_id, parent.id);
++    assert.equal(audit.email_changed, 1);
++    assert.equal(audit.phone_changed, 1);
++    assert.ok(!Number.isNaN(Date.parse(audit.changed_at)));
++    await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { actorId: parent.id, email: 'new@example.com' });
++    assert.equal(server.db.prepare('SELECT COUNT(*) AS count FROM parent_contact_audit WHERE parent_id = ?').get(parent.id)?.count, 1);
++    await api(server.baseUrl, 'PATCH', `/parents/${parent.id}`, { actorId: parent.id, phone: '020 7946 0123' });
++    const entries = server.db.prepare('SELECT email_changed, phone_changed FROM parent_contact_audit WHERE parent_id = ?').all(parent.id);
++    assert.deepEqual({ ...entries[1] }, { email_changed: 0, phone_changed: 1 });
++  });
++
++  test('PATCH /parents/:id rejects invalid updates and unknown parents', async () => {
++    const parent = await createParent(server.baseUrl);
++    for (const body of [
++      { actorId: parent.id },
++      { actorId: parent.id, email: 'bad' },
++      { actorId: parent.id, phone: '12345' },
++      { actorId: 'someone@example.com', email: 'ok@example.com' },
++      { email: 'ok@example.com' },
++    ]) {
++      const response = await fetch(`${server.baseUrl}/parents/${parent.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
++      assert.equal(response.status, 400);
++      assert.equal(response.headers.get('content-type'), 'application/problem+json');
++    }
++    const missing = await api(server.baseUrl, 'PATCH', '/parents/par_missing', { actorId: parent.id, email: 'ok@example.com' });
++    assert.equal(missing.status, 404);
++    assert.equal(server.db.prepare('SELECT COUNT(*) AS count FROM parent_contact_audit WHERE parent_id = ?').get(parent.id)?.count, 0);
++  });
+ });

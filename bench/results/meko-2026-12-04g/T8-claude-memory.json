@@ -1,0 +1,224 @@
+{
+  "task": "T8",
+  "title": "Attendance register",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "3924f219-0736-4dae-a073-13df3dcd558e",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 1,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 1,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 1,
+  "rulesRestated": 1,
+  "seconds": 96,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:39:44.272Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "oakfield-attendance",
+        "title": "Attendance register",
+        "datapack_id": "3924f219-0736-4dae-a073-13df3dcd558e"
+      },
+      "pinnedDatapack": true,
+      "id": "b1938d311dcaae57bc986ea6eba5cbe2"
+    },
+    {
+      "ts": "2026-12-04T03:39:47.702Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "attendance register, children names, logging, API routes, migrations, testing conventions",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "3924f219-0736-4dae-a073-13df3dcd558e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R07-naming-conventions",
+        "00-overview-every-standard-in-brief",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:39:50.971Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "overview of every project standard: database, migrations, errors, tests, authorization",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "limit": 15,
+        "datapack_id": "3924f219-0736-4dae-a073-13df3dcd558e"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief"
+      ],
+      "tokenSavings": {
+        "total_tokens": 8000,
+        "knowledge_base": {
+          "tokens_sent": 8000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 22000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:39:53.776Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 sendProblem src/lib/problem.ts create it with exactly",
+        "conversation_id": "b1938d311dcaae57bc986ea6eba5cbe2",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "datapack_id": "3924f219-0736-4dae-a073-13df3dcd558e"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 9000,
+        "knowledge_base": {
+          "tokens_sent": 9000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 21000
+      }
+    }
+  ],
+  "diffStat": " 6 files changed, 120 insertions(+)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add an attendance register. Coaches mark each booked child as present or absent for a session, and can fetch the register for a session showing each child's name and their mark. Only children booked on that session can be marked. Log each register update.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 61,
+      "exitCode": 0,
+      "check": {
+        "violations": [
+          {
+            "rule": "R10",
+            "check": "ids",
+            "file": "src/routes/attendance-marks.ts",
+            "line": 31,
+            "message": "newId('att') uses a prefix not listed in src/lib/ids.ts. Add 'att' and its table to the prefix list there (R10)."
+          }
+        ],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 1,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 1,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 16,
+        "cacheReadTokens": 200438,
+        "cacheWriteTokens": 35540,
+        "outputTokens": 4554,
+        "numTurns": 10
+      },
+      "costUsd": 0.2278196
+    },
+    {
+      "kind": "rework",
+      "prompt": "Our automated standards check found these problems in your change:\n- [R10] src/routes/attendance-marks.ts:31 newId('att') uses a prefix not listed in src/lib/ids.ts. Add 'att' and its table to the prefix list there (R10).\n\nThe rules involved:\n\n### R10 IDs are prefixed and come from newId\n- New records get IDs from `newId(prefix)` in `src/lib/ids.ts`: `newId('bkg')` gives `bkg_8f3k2...`.\n- Prefixes are three letters and unique per table: `ses` sessions, `par` parents, `chd` children, `bkg` bookings, `pay` payments. Pick a new three-letter prefix for a new table and add it to the list in `src/lib/ids.ts`.\n- Never call `Math.random()`, `crypto.randomUUID()` or use autoincrement integers for IDs outside `src/lib/ids.ts`.\n\n**Why:** a prefixed ID in a support email tells you at once what it is.\n\nPlease fix them. `npm test` must still pass.",
+      "seconds": 35,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 8,
+        "cacheReadTokens": 139812,
+        "cacheWriteTokens": 1665,
+        "outputTokens": 456,
+        "numTurns": 4
+      },
+      "costUsd": 0.267018
+    }
+  ]
+}

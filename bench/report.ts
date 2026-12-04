@@ -78,8 +78,8 @@ const ruleIds = [...new Set(results.flatMap((r) => Object.keys(r.firstPass.count
 const md: string[] = [];
 md.push(`# Benchmark run ${runId}`, '');
 md.push(`Backend for shared memory: **${meta.backend}**${meta.backend === 'local' ? ' (local SQLite MCP server, not Meko)' : ''}. ` +
-  `Agents: ${meta.versions.claude} with model ${meta.claudeModel}; ${meta.versions.codex} with model ${meta.codexModel}. ` +
-  `Up to ${meta.maxRework} rework turns per run. Started ${meta.startedAt}${meta.finishedAt ? `, finished ${meta.finishedAt}` : ' (unfinished)'}.`, '');
+  `Agents: Claude Code ${meta.versions.claude.replace(' (Claude Code)', '')} with ${meta.claudeModel}; ${meta.versions.codex} with ${meta.codexDefaultModel ?? meta.codexModel}. ` +
+  `Up to ${meta.maxRework} rework turns per run. Runs started between ${metas.map((m) => m.startedAt).sort()[0]} and ${metas.map((m) => m.finishedAt ?? m.startedAt).sort().at(-1)} (UTC, which is UK time in December).`, '');
 md.push(`${results.length} runs found (expected ${metas.reduce((n, m) => n + m.tasks.length * m.agents.length * m.conditions.length, 0)}). Git commit${metas.length > 1 ? 's' : ''}: ${metas.map((m) => `${(m.gitCommit ?? 'unknown').slice(0, 7)}${m.gitDirty ? ' (uncommitted files present at start; see bench/README.md)' : ''}`).join(', ')}. Codex default model: ${meta.codexDefaultModel ?? 'unknown'}. Datapack layout per run: ${metas.map((m, i) => `${runIds[i]}=${m.datapackLayout ?? 'v1'}`).join(', ')}.`, '');
 if (results.some((r) => r.condition === 'memory-v2')) md.push('**Memory v1 vs v2.** v1 loads the standards into the datapack\'s knowledge base only. v2, made after v1\'s results showed broad queries missing ADR-007, adds one short Meko memory per standard and one line in the project file asking agents to search once per topic. Both are reported, and v2 was run separately.', '');
 md.push('## Headline', '');
@@ -92,13 +92,13 @@ for (const g of groups) {
   md.push(`| ${g.agent === 'all' ? '**All**' : agentLabel[g.agent] ?? g.agent} | ${label[g.condition]} | ${s.runs} | ${avg(s.firstPass)} | ${avg(s.firstPassNo007)} | ${avg(s.distinctRules)} | ${s.cleanFirst}/${s.runs} | ${s.rework} | ${s.restated} | ${s.final} | ${s.testsFinal}/${s.runs} | ${s.memoryCalls} | ${(s.seconds / 60).toFixed(1)} |`);
 }
 const leaky = results.filter((r) => (r.outsidePaths ?? []).length);
-md.push('', `Sandbox check: ${leaky.length === 0 ? 'no run\'s agent logs mention a path outside its own workspace.' : `${leaky.length} run(s) mention outside paths: ${leaky.map((r) => `${r.task}-${r.agent}-${r.condition}`).join(', ')} (see outsidePaths in their JSON).`}`);
+md.push('', `Sandbox check: ${leaky.length === 0 ? 'no run\'s agent logs mention a path outside its own workspace.' : `${leaky.length} run(s) mention a /tmp or ~/cloud-work path outside their workspace: ${leaky.map((r) => `${(r as any).runId}/${r.task}-${r.agent}-${r.condition}: ${(r.outsidePaths ?? []).map((p) => '`' + p + '`').join(', ')}`).join('; ')}. Inside the sandbox /tmp is a private, empty tmpfs, so a path there that isn't another run's workspace is a file the agent created itself. Check the list above.`}`);
 md.push('', '## Tokens', '');
 md.push('| Agent | Condition | Input tokens (incl. cached) | Output tokens | Claude cost (USD, as reported) | Meko-reported tokens saved by context_search |');
 md.push('|---|---|---:|---:|---:|---:|');
 for (const g of groups.filter((x) => x.agent !== 'all')) {
   const s = g.s;
-  md.push(`| ${agentLabel[g.agent] ?? g.agent} | ${label[g.condition]} | ${s.inputTokens.toLocaleString('en-GB')} | ${s.outputTokens.toLocaleString('en-GB')} | ${g.agent === 'claude' ? s.costUsd.toFixed(2) : 'n/a'} | ${g.condition === 'memory' ? s.mekoSaved.toLocaleString('en-GB') : '-'} |`);
+  md.push(`| ${agentLabel[g.agent] ?? g.agent} | ${label[g.condition]} | ${s.inputTokens.toLocaleString('en-GB')} | ${s.outputTokens.toLocaleString('en-GB')} | ${g.agent === 'claude' ? s.costUsd.toFixed(2) : 'n/a'} | ${g.condition.startsWith('memory') ? s.mekoSaved.toLocaleString('en-GB') : '-'} |`);
 }
 md.push('', 'Token counts come from each CLI\'s own usage report (Claude Code `--output-format json`, Codex `--json` turn.completed events), summed over the task turn and any rework turns. "Tokens saved" is Meko\'s own `token_savings` estimate returned by `context_search` (what it did not have to send compared with the whole matching context), not our measurement.');
 md.push('', '## First-pass violations by rule (all agents)', '');

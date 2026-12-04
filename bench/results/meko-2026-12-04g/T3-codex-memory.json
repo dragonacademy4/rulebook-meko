@@ -1,0 +1,233 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "codex",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "7e66abc6-f077-4490-9225-a2d3c435454c",
+  "model": "gpt-6.1-terra",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 80,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:32:32.800Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "title": "Booking refunds",
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "id": "58e7f73c8670ce4a3d627cbddf8cacdb"
+    },
+    {
+      "ts": "2026-12-04T03:32:36.644Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "58e7f73c8670ce4a3d627cbddf8cacdb",
+        "query": "refunds payments booking money transactions audit API conventions",
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:42.756Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "58e7f73c8670ce4a3d627cbddf8cacdb",
+        "query": "refund endpoint payment audit log transactions validation standards",
+        "limit": 20,
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R01-money-is-integer-pence",
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:42.809Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "58e7f73c8670ce4a3d627cbddf8cacdb",
+        "query": "API routes database migrations errors audit coding conventions",
+        "limit": 20,
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:50.351Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "58e7f73c8670ce4a3d627cbddf8cacdb",
+        "query": "refund transaction idempotency audit trail booking requirements",
+        "limit": 20,
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "R03-never-log-personal-data",
+        "00-overview-every-standard-in-brief",
+        "R10-ids-are-prefixed-and-come-from-newid"
+      ],
+      "tokenSavings": {
+        "total_tokens": 3000,
+        "knowledge_base": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 27000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:50.442Z",
+      "agent": "codex",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "agent_id": "codex:oakfield",
+        "conversation_id": "58e7f73c8670ce4a3d627cbddf8cacdb",
+        "query": "ADR-007 sendProblem implementation ServerResponse",
+        "limit": 20,
+        "datapack_id": "7e66abc6-f077-4490-9225-a2d3c435454c"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts"
+      ],
+      "tokenSavings": {
+        "total_tokens": 5000,
+        "knowledge_base": {
+          "tokens_sent": 5000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 25000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 116 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 80,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 423394,
+        "cachedInputTokens": 390912,
+        "outputTokens": 3277,
+        "reasoningTokens": 18
+      },
+      "costUsd": null
+    }
+  ]
+}

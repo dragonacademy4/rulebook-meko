@@ -1,0 +1,44 @@
+{
+  "runId": "drift-2026-12-04i",
+  "startedAt": "2026-12-04T03:52:26.709Z",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "conditions": [
+    "file-drift",
+    "memory-learned"
+  ],
+  "tasks": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8"
+  ],
+  "maxRework": 2,
+  "backend": "meko",
+  "datapackLayout": "v2",
+  "claudeModel": "claude-sonnet-5-5",
+  "codexModel": "codex default",
+  "concurrency": 5,
+  "timeoutMin": 15,
+  "versions": {
+    "claude": "2.1.285 (Claude Code)",
+    "codex": "codex-cli 0.160.1",
+    "node": "v22.23.3"
+  },
+  "gitCommit": "221a00a5d9489665fb51b41110813f3112082baf",
+  "gitDirty": true,
+  "codexDefaultModel": "gpt-6.1-terra",
+  "meko": {
+    "url": "http://127.0.0.1:7791/mcp",
+    "server": {
+      "name": "Meko",
+      "version": "1.20261126.1"
+    }
+  }
+}

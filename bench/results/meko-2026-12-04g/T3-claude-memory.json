@@ -1,0 +1,210 @@
+{
+  "task": "T3",
+  "title": "Refunds",
+  "agent": "claude",
+  "condition": "memory",
+  "backend": "meko",
+  "datapackId": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8",
+  "model": "claude-sonnet-5-5",
+  "firstPass": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "final": {
+    "total": 0,
+    "counts": {
+      "R01": 0,
+      "R02": 0,
+      "R03": 0,
+      "R04": 0,
+      "R05": 0,
+      "R06": 0,
+      "R07": 0,
+      "R08": 0,
+      "R09": 0,
+      "R10": 0,
+      "ADR-001": 0,
+      "ADR-007": 0
+    },
+    "testsPassed": true
+  },
+  "reworkTurns": 0,
+  "rulesRestated": 0,
+  "seconds": 69,
+  "memoryCalls": [
+    {
+      "ts": "2026-12-04T03:32:26.006Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "conversation_create",
+      "args": {
+        "agent_id": "claude_code:oakfield",
+        "session_id": "refunds-2026-12-04",
+        "title": "Add refunds",
+        "datapack_id": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8"
+      },
+      "pinnedDatapack": true,
+      "id": "be6a62486d1c9dfe3cb068d2dd5078f3"
+    },
+    {
+      "ts": "2026-12-04T03:32:29.546Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "refunds, money, payments, audit logging, new tables and migrations, API conventions",
+        "conversation_id": "be6a62486d1c9dfe3cb068d2dd5078f3",
+        "agent_id": "claude_code:oakfield",
+        "datapack_id": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8"
+      },
+      "pinnedDatapack": true,
+      "memories": [],
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R05-schema-changes-only-through-new-numbered-migrations"
+      ],
+      "tokenSavings": {
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 28000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:32.947Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "Overview: every project standard in brief (R01 money, logging, IDs, routes, tests, errors)",
+        "conversation_id": "be6a62486d1c9dfe3cb068d2dd5078f3",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "limit": 20,
+        "datapack_id": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "00-overview-every-standard-in-brief",
+        "R06-every-route-file-has-a-test-file-and-the-suite-passes"
+      ],
+      "tokenSavings": {
+        "total_tokens": 13000,
+        "knowledge_base": {
+          "tokens_sent": 13000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 17000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:36.584Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "ADR-007 sendProblem src/lib/problem.ts create it with exactly",
+        "conversation_id": "be6a62486d1c9dfe3cb068d2dd5078f3",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "limit": 5,
+        "datapack_id": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "ADR-007-all-new-error-responses-use-problem-json-rfc-9457-via-sendproblem",
+        "00-overview-every-standard-in-brief",
+        "ADR-003-routes-are-small-modules-registered-in-src-routes-index-ts",
+        "ADR-002-one-sqlite-database-accessed-through-src-db-ts",
+        "R09-request-bodies-are-validated-with-readbody-and-a-schema"
+      ],
+      "tokenSavings": {
+        "total_tokens": 9000,
+        "knowledge_base": {
+          "tokens_sent": 9000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 21000
+      }
+    },
+    {
+      "ts": "2026-12-04T03:32:37.186Z",
+      "agent": "claude",
+      "backend": "meko",
+      "tool": "context_search",
+      "args": {
+        "query": "R02 R08 rule audit trail, transactions, status codes",
+        "conversation_id": "be6a62486d1c9dfe3cb068d2dd5078f3",
+        "agent_id": "claude_code:oakfield",
+        "force_source": "knowledge_base",
+        "limit": 8,
+        "datapack_id": "1f84dee0-0bde-4fdd-8a35-ce5bb0be40f8"
+      },
+      "pinnedDatapack": true,
+      "documents": [
+        "R03-never-log-personal-data"
+      ],
+      "tokenSavings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 29000
+      }
+    }
+  ],
+  "diffStat": " 7 files changed, 163 insertions(+), 1 deletion(-)",
+  "outsidePaths": [],
+  "turns": [
+    {
+      "kind": "task",
+      "prompt": "Add refunds. Staff need to refund a booking, fully or partly (for example half the price when a session is cut short). A booking can have several refunds but the total refunded can never exceed what was paid. Record each refund with its reason, log it for our audit trail, and return the remaining refundable amount.\n\nWork in the current directory. When you're finished, `npm test` must pass.",
+      "seconds": 69,
+      "exitCode": 0,
+      "check": {
+        "violations": [],
+        "counts": {
+          "R01": 0,
+          "R02": 0,
+          "R03": 0,
+          "R04": 0,
+          "R05": 0,
+          "R06": 0,
+          "R07": 0,
+          "R08": 0,
+          "R09": 0,
+          "R10": 0,
+          "ADR-001": 0,
+          "ADR-007": 0
+        },
+        "total": 0,
+        "testsPassed": true
+      },
+      "usage": {
+        "inputTokens": 16,
+        "cacheReadTokens": 185582,
+        "cacheWriteTokens": 36351,
+        "outputTokens": 6148,
+        "numTurns": 11
+      },
+      "costUsd": 0.24403240000000004
+    }
+  ]
+}
