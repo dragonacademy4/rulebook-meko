@@ -167,3 +167,6 @@ function parseReview(text: string): { verdict: string; comments: Array<{ file: s
   }
 }
 
+
+// Exit explicitly: keep-alive HTTP connections to Meko would otherwise hold the process open.
+process.exit(0);

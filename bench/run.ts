@@ -221,3 +221,6 @@ function parseArgs(argv: string[]): Record<string, string> {
   }
   return out;
 }
+
+// Exit explicitly: keep-alive HTTP connections to Meko would otherwise hold the process open.
+process.exit(0);

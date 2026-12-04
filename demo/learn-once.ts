@@ -144,3 +144,6 @@ async function problemJson(dir: string) {
     testsPassed: r.testsPassed,
   };
 }
+
+// Exit explicitly: keep-alive HTTP connections to Meko would otherwise hold the process open.
+process.exit(0);
